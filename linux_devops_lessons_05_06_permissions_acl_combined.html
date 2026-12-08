@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux for DevOps — Уроки 05–06: права, пользователи, группы и ACL</title>
+<style>
+:root{--bg:#0b1020;--panel:#131d31;--panel2:#1a2942;--line:#2c3d5b;--txt:#e8efff;--muted:#aab8d2;--blue:#80adff;--green:#57d6a1;--yellow:#ffd17a;--red:#ff8b99;--purple:#c7a6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 5% 0,#1b2b4a 0,transparent 35%),var(--bg);color:var(--txt);font:16px/1.65 system-ui,Segoe UI,Arial}
+header{position:sticky;top:0;z-index:5;background:#0b1020ed;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-weight:850;letter-spacing:.6px}.brand span{color:var(--green)}.progress{display:flex;align-items:center;gap:9px;min-width:190px;font-size:12px;color:var(--muted)}.track{height:8px;background:#273651;border-radius:20px;overflow:hidden;flex:1}.track i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--blue),var(--green))}
+.layout{max-width:1250px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns:235px minmax(0,1fr);gap:22px}
+aside{position:sticky;top:68px;align-self:start;max-height:calc(100vh - 82px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px}
+aside b{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;padding:7px}
+nav a{display:block;padding:7px 9px;border-radius:8px;color:#cbd8ef;text-decoration:none;font-size:13px}nav a:hover,nav a.active{background:#263a5b;color:white}
+main{min-width:0}.hero{padding:27px;border:1px solid #3b5276;border-radius:20px;background:linear-gradient(130deg,#1b3155,#15233b 65%,#173b34)}
+.kicker{font-size:11px;letter-spacing:1.5px;color:var(--green);font-weight:850;text-transform:uppercase}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.14;margin:8px 0 12px}h2{font-size:25px;margin:0 0 12px}h3{font-size:19px;margin:20px 0 8px}h4{margin:13px 0 5px}
+p{margin:9px 0;color:#d4def2}.lead{font-size:18px;color:#c4d5ef;max-width:850px}.muted{color:var(--muted)}.small{font-size:13px;color:var(--muted)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.tag{display:inline-block;padding:4px 9px;border-radius:99px;background:#263a59;border:1px solid #405b82;color:#d9e7ff;font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:21px;margin:17px 0;scroll-margin-top:78px;box-shadow:0 9px 25px #0002}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}.tile b{display:block;margin-bottom:4px}
+.call{background:#182943;border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:12px 14px;margin:13px 0}.call.good{border-color:var(--green)}.call.warn{border-color:var(--yellow)}.call.bad{border-color:var(--red)}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}code{background:#253651;color:#c9e2ff;padding:2px 5px;border-radius:5px;font-size:.92em}
+pre{position:relative;background:#070c16;border:1px solid #2a3b58;border-radius:11px;padding:15px;overflow:auto;color:#c9f3dd;line-height:1.55;font-size:14px}pre code{background:none;padding:0;color:inherit}.copy{position:absolute;right:8px;top:8px;background:#293d5d;color:#e5efff;border:1px solid #49648b;border-radius:7px;padding:4px 8px;font-size:11px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#1b2b45;color:#c6d7f0}
+.visual{border:1px solid #3a5277;border-radius:14px;padding:16px;background:linear-gradient(180deg,#17263e,#101929);margin:14px 0}
+.blocks{display:flex;gap:7px;flex-wrap:wrap}.perm{padding:12px 14px;text-align:center;border:1px solid #476187;background:#213553;border-radius:10px;min-width:100px}.perm strong{display:block;font:800 24px ui-monospace,monospace;letter-spacing:2px}.perm small{color:#b6c8e5}
+.pill{display:inline-block;border:1px solid #3c5378;padding:3px 8px;border-radius:40px;color:#cbd9ee;font-size:11px}
+.btn{border:0;border-radius:9px;padding:10px 14px;background:#3475d3;color:#fff;font-weight:750;cursor:pointer}.btn.alt{background:#263a57;border:1px solid #405a7d;color:#e3edff}.btn:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],textarea{background:#0b1424;color:var(--txt);border:1px solid #3a4f70;border-radius:8px;padding:10px;width:100%;font:inherit}textarea{min-height:110px}
+details{border:1px solid #354967;border-radius:10px;background:#16253c;padding:10px 13px;margin:9px 0}summary{cursor:pointer;font-weight:750;color:#e0eaff}
+.question{padding:14px;border:1px solid var(--line);border-radius:11px;margin:12px 0;background:#111c2e}.opt{display:block;padding:7px 8px;border-radius:7px;cursor:pointer}.opt:hover{background:#1f304a}.fb{display:none;margin-top:8px;padding:9px;border-radius:8px;font-size:14px}.fb.ok{display:block;background:#123629;border:1px solid #27664e;color:#a8efd0}.fb.no{display:block;background:#3a2029;border:1px solid #804451;color:#ffc2cb}
+.task{border:1px solid #344966;background:#111c2e;border-radius:12px;padding:14px;margin:13px 0}.taskhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.taskhead b{font-size:16px}
+.checkrow{display:flex;gap:9px;align-items:flex-start;margin:7px 0}.checkrow input{margin-top:5px;accent-color:#58d4a0}
+footer{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{position:relative;top:0;max-height:none}nav{display:grid;grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.layout{padding:0 10px;margin:12px auto}.hero,.card{padding:16px}.grid2,.grid3{grid-template-columns:1fr}header{padding:9px 12px}.progress{min-width:95px}.progress label{display:none}}
+@media print{header,aside,.btn,.copy{display:none!important}.layout{display:block}.card,.hero{box-shadow:none;background:white;color:black;border:1px solid #aaa}p{color:#222}}
+</style>
+</head>
+<body>
+<header><div class="brand">LINUX <span>FOR DEVOPS</span> · УРОКИ 05 + 06</div><div class="progress"><label>Прогресс</label><div class="track"><i id="bar"></i></div><b id="pct">0%</b></div></header>
+<div class="layout">
+<aside><b>Содержание</b><nav>
+<a href="#status">Твоя точка сейчас</a><a href="#schedule">План на 2 часа</a><a href="#recap">Быстрое повторение</a><a href="#concept">Зачем нужны права</a><a href="#rwx">rwx для файлов и каталогов</a><a href="#chmod">chmod: числа и символы</a><a href="#owner">Владелец и группа</a><a href="#users">Пользователи и группы</a><a href="#sudo">sudo</a><a href="#umask">umask</a><a href="#special">Специальные биты</a><a href="#lab">7 заданий в VM</a><a href="#interview">Собеседование</a><a href="#exam">Экзамен</a><a href="#report">Отчёт ментору</a>
+<a href="#lesson06">УРОК 06 — ACL</a>
+<a href="#acl-concept">Что такое ACL</a>
+<a href="#acl-tools">getfacl и setfacl</a>
+<a href="#acl-mask">ACL mask и default ACL</a>
+<a href="#acl-debug">Диагностика Permission denied</a>
+<a href="#acl-lab">7 заданий по ACL</a>
+<a href="#acl-interview">Собеседование по ACL</a>
+<a href="#acl-exam">Экзамен по ACL</a>
+<a href="#acl-report">Отчёт по уроку 06</a>
+</nav></aside>
+<main>
+<section class="hero">
+<div class="kicker">Linux fundamentals · junior devops foundation</div>
+<h1>Права доступа, пользователи, группы и ACL</h1>
+<p class="lead">За 2 часа разберёшься, кто может читать, изменять и запускать файлы, как устроены <code>chmod</code>, <code>chown</code>, <code>sudo</code> и почему приложения иногда получают <code>Permission denied</code>.</p>
+<div class="tags"><span class="tag">2 занятия × 120 минут</span><span class="tag">Ubuntu / Debian VM</span><span class="tag">7 практических заданий</span><span class="tag">Короткие ответы для интервью</span><span class="tag">Тёмная тема</span></div>
+</section>
+
+<section class="card" id="status">
+<div class="kicker">Твоя карта обучения</div><h2>Где ты сейчас</h2>
+<p>Обновил статус по твоему уточнению. Теорию прошлых уроков повторно сдавать не нужно — будем возвращаться к ней короткими практическими вопросами.</p>
+<table><tr><th>Тема</th><th>Статус</th><th>Что делаем дальше</th></tr>
+<tr><td>Урок 01 — команды и аргументы</td><td><b style="color:var(--green)">Теория сдана</b></td><td>Повторять команды и флаги в задачах</td></tr>
+<tr><td>Урок 02 — поиск и логи</td><td><b style="color:var(--green)">Теория сдана</b></td><td>Использовать grep/find/tail в лабораторных</td></tr>
+<tr><td>Урок 03 — Bash и потоки</td><td><b style="color:var(--green)">Теория сдана</b></td><td>Закреплять "$@", stdout/stderr и pipe</td></tr>
+<tr><td>Урок 04 — файловая система</td><td><b style="color:var(--green)">Теория сдана</b></td><td>Возвращаться к inode и ссылкам на практике</td></tr>
+<tr><td>Практика 01–04</td><td><b style="color:var(--yellow)">Нужно подтвердить</b></td><td>Ориентировочно 6–7 практических заданий; будем сверять реальные результаты</td></tr>
+<tr><td>Урок 05 — права и пользователи</td><td><b style="color:var(--blue)">Изучаем сейчас</b></td><td>Теория → 7 заданий → экзамен</td></tr></table>
+<div class="call warn">Я не буду считать прошлую практику проваленной или сданной автоматически. Теория у тебя зачтена; практические навыки подтвердим по командам и результатам.</div>
+</section>
+
+<section class="card" id="schedule"><div class="kicker">План занятия</div><h2>120 минут</h2><div class="call good">Это первое из двух занятий в объединённом файле. Сначала полностью пройди урок 05, затем переходи к уроку 06. Не обязательно проходить оба занятия за один день.</div>
+<div class="grid3">
+<div class="tile"><b>0–10 мин</b><span class="muted">Короткое возвращение к прошлым темам</span></div>
+<div class="tile"><b>10–25 мин</b><span class="muted">Зачем нужны права доступа</span></div>
+<div class="tile"><b>25–45 мин</b><span class="muted">rwx: файлы и каталоги</span></div>
+<div class="tile"><b>45–65 мин</b><span class="muted">chmod: символы и числа</span></div>
+<div class="tile"><b>65–82 мин</b><span class="muted">Владелец, группы, UID/GID</span></div>
+<div class="tile"><b>82–95 мин</b><span class="muted">sudo, umask, безопасные действия</span></div>
+<div class="tile"><b>95–112 мин</b><span class="muted">7 практических задач в VM</span></div>
+<div class="tile"><b>112–120 мин</b><span class="muted">Мини-экзамен и отчёт</span></div>
+</div></section>
+
+<section class="card" id="recap"><div class="kicker">Активное вспоминание · 10 минут</div><h2>Разминка по уже сданной теории</h2>
+<p>Это не повторный экзамен. Попробуй вспомнить коротко, чтобы включить прошлые знания перед новой темой.</p>
+<details><summary>Как найти строки ERROR в файле без учёта регистра?</summary><p><code>grep -i "error" app.log</code>. Если нужно видеть номер строки: <code>grep -in "error" app.log</code>.</p></details>
+<details><summary>Как оставить stderr на экране, отбросив stdout?</summary><p><code>command &gt;/dev/null</code>. Обычный вывод (FD 1) уходит в /dev/null, поток ошибок (FD 2) остаётся.</p></details>
+<details><summary>Почему в скрипте чаще используют "$@"?</summary><p>Кавычки сохраняют каждый аргумент отдельно, включая аргументы с пробелами.</p></details>
+<details><summary>Как увидеть inode и чем symlink отличается от hard link?</summary><p><code>ls -i file</code>. Hard link — ещё одно имя того же inode, symlink — отдельный объект, указывающий на путь.</p></details>
+<details><summary>Где искать системную конфигурацию и логи?</summary><p>Часто конфигурация находится в <code>/etc</code>, а изменяемые данные и логи — в <code>/var</code>, например <code>/var/log</code>.</p></details>
+</section>
+
+<section class="card" id="concept"><div class="kicker">Часть 1 · простыми словами</div><h2>Зачем вообще нужны права?</h2>
+<p>Представь сервер с сайтом. Файлы приложения принадлежат одному пользователю, веб-сервер работает от другого, а администратор обслуживает систему. Linux должен решить: кому разрешено читать конфигурацию, менять файлы и запускать скрипты.</p>
+<div class="visual">
+<div style="text-align:center;font-weight:800;margin-bottom:10px">Проверка доступа к файлу</div>
+<div class="grid2"><div class="tile"><b>Кто обращается?</b><span class="muted">Пользователь и его группы</span></div><div class="tile"><b>Что хочет сделать?</b><span class="muted">Читать, менять или выполнить</span></div></div>
+<div style="text-align:center;font-size:25px;color:var(--blue)">↓</div>
+<div class="tile" style="text-align:center"><b>Linux проверяет разрешения</b><span class="muted">Владелец → группа → остальные</span></div>
+<div class="grid2" style="margin-top:10px"><div class="tile"><b style="color:var(--green)">Разрешено</b><span class="muted">Операция выполняется</span></div><div class="tile"><b style="color:var(--red)">Запрещено</b><span class="muted">Например, Permission denied</span></div></div>
+</div>
+<h3>Как сказать на собеседовании</h3><div class="call good">«Права доступа в Linux определяют, кто может читать, изменять или выполнять файл. Это помогает разделять доступ между пользователями и защищать систему от случайных изменений».</div>
+<h3>Чуть подробнее</h3><p>У обычного файла или каталога есть владелец, группа-владелец и набор разрешений для трёх классов: <code>u</code> (user/owner), <code>g</code> (group), <code>o</code> (others). Есть также дополнительные механизмы, например ACL и специальные биты, но сначала освоим базовую модель.</p></section>
+
+<section class="card" id="rwx"><div class="kicker">Часть 2 · три базовых разрешения</div><h2>Что означают r, w и x?</h2>
+<div class="grid3"><div class="tile"><b style="color:var(--green)">r — read</b><p>Для файла: прочитать содержимое. Для каталога: посмотреть имена элементов.</p></div><div class="tile"><b style="color:var(--yellow)">w — write</b><p>Для файла: изменить содержимое. Для каталога: создавать, удалять и переименовывать элементы (обычно вместе с x).</p></div><div class="tile"><b style="color:var(--purple)">x — execute</b><p>Для файла: выполнить его как программу. Для каталога: пройти через него и обратиться к объектам внутри.</p></div></div>
+<h3>Три группы пользователей</h3>
+<div class="visual"><div class="grid3"><div class="perm"><small>Владелец (u)</small><strong style="color:var(--green)">rwx</strong></div><div class="perm"><small>Группа (g)</small><strong style="color:var(--yellow)">r-x</strong></div><div class="perm"><small>Остальные (o)</small><strong style="color:var(--purple)">r--</strong></div></div><p class="small">Например, <code>rwxr-xr--</code>: первые три символа — владелец, следующие — группа, последние — остальные.</p></div>
+<h3>Важное отличие каталога от файла</h3>
+<table><tr><th>Право на каталог</th><th>Простое объяснение</th></tr><tr><td><code>r</code></td><td>Можно читать список имён в каталоге.</td></tr><tr><td><code>w</code></td><td>Можно менять список элементов: создавать, удалять, переименовывать. Для нормального доступа обычно требуется и x.</td></tr><tr><td><code>x</code></td><td>Можно «пройти» через каталог и обращаться к объектам по имени.</td></tr></table>
+<div class="call warn">Удаление файла обычно зависит от прав на родительский каталог, а не только от прав самого файла. Поэтому нельзя считать, что «нет write на файл — значит удалить нельзя».</div>
+<p>Посмотреть права и владельца можно так:</p><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>ls -l report.txt
+stat report.txt
+id</code></pre>
+<p>В строке <code>-rw-r-----</code> первый символ показывает тип объекта, следующие девять — права.</p></section>
+
+<section class="card" id="chmod"><div class="kicker">Часть 3 · главная команда</div><h2>chmod — меняем разрешения</h2>
+<p><code>chmod</code> = change mode. Есть два способа: буквами (удобно изменить отдельное право) и числами (удобно задать весь набор сразу).</p>
+<h3>Способ 1: буквами</h3>
+<table><tr><th>Символ</th><th>Значение</th><th>Пример</th></tr><tr><td><code>u</code></td><td>Владелец</td><td><code>u+x</code> — добавить x владельцу</td></tr><tr><td><code>g</code></td><td>Группа</td><td><code>g-w</code> — убрать запись у группы</td></tr><tr><td><code>o</code></td><td>Остальные</td><td><code>o-r</code> — убрать чтение у остальных</td></tr><tr><td><code>a</code></td><td>Все</td><td><code>a+r</code> — добавить чтение всем</td></tr><tr><td><code>+</code>, <code>-</code>, <code>=</code></td><td>Добавить, убрать, установить точно</td><td><code>u=rw</code></td></tr></table>
+<pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>chmod u+x deploy.sh
+chmod g-w shared.txt
+chmod o-r secret.txt
+chmod u=rw,g=r,o= report.txt</code></pre>
+<h3>Способ 2: числами</h3><p>Запомни три значения: <code>r=4</code>, <code>w=2</code>, <code>x=1</code>. Складываем их отдельно для владельца, группы и остальных.</p>
+<div class="visual"><div class="grid3"><div class="perm"><strong style="color:var(--green)">4</strong><small>r — читать</small></div><div class="perm"><strong style="color:var(--yellow)">2</strong><small>w — изменять</small></div><div class="perm"><strong style="color:var(--purple)">1</strong><small>x — выполнять</small></div></div><p style="text-align:center;margin:15px 0 5px">Пример: <b>750</b></p><div class="grid3"><div class="tile"><b>7 = 4+2+1</b><span class="muted">rwx владельцу</span></div><div class="tile"><b>5 = 4+1</b><span class="muted">r-x группе</span></div><div class="tile"><b>0</b><span class="muted">--- остальным</span></div></div><p style="text-align:center;color:var(--green);font-weight:800">rwxr-x---</p></div>
+<table><tr><th>Число</th><th>Буквы</th><th>Счёт</th></tr><tr><td>7</td><td><code>rwx</code></td><td>4+2+1</td></tr><tr><td>6</td><td><code>rw-</code></td><td>4+2</td></tr><tr><td>5</td><td><code>r-x</code></td><td>4+1</td></tr><tr><td>4</td><td><code>r--</code></td><td>4</td></tr><tr><td>0</td><td><code>---</code></td><td>нет прав</td></tr></table>
+<h3>Самые частые варианты</h3><table><tr><th>Команда</th><th>Итог</th><th>Типичный смысл</th></tr><tr><td><code>chmod 644 file</code></td><td><code>rw-r--r--</code></td><td>Владелец меняет файл, остальные читают</td></tr><tr><td><code>chmod 755 script.sh</code></td><td><code>rwxr-xr-x</code></td><td>Владелец меняет/запускает, остальные читают/запускают</td></tr><tr><td><code>chmod 700 dir</code></td><td><code>rwx------</code></td><td>Доступ только владельцу</td></tr><tr><td><code>chmod 600 key</code></td><td><code>rw-------</code></td><td>Приватный файл, например ключ</td></tr></table>
+<div class="tile"><b>Тренажёр: переведи 640 в буквенный вид</b><div class="grid2"><input id="permInput" type="text" placeholder="Например rw-r-----"><button class="btn" onclick="checkPerm()">Проверить</button></div><div id="permFb" class="fb"></div><details><summary>Показать решение</summary><p>6 = 4+2 = rw-, 4 = r--, 0 = ---. Ответ: <code>rw-r-----</code>.</p></details></div>
+<div class="call bad"><b>Не делай:</b> не ставь массово <code>chmod -R 777</code> системным каталогам. Это снимает защиту и может нарушить безопасность и работу сервисов.</div></section>
+
+<section class="card" id="owner"><div class="kicker">Часть 4</div><h2>Владелец и группа: chown и chgrp</h2>
+<p>В правах есть три блока, но как Linux понимает, какой блок применить? Он смотрит на владельца и группу файла.</p>
+<pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>ls -l report.txt
+# -rw-r----- 1 anna developers 1200 Dec 5 report.txt</code></pre>
+<p>Здесь владелец — <code>anna</code>, группа — <code>developers</code>.</p>
+<div class="visual"><div class="grid3"><div class="perm"><small>anna</small><strong style="color:var(--green)">rw-</strong><small>владелец</small></div><div class="perm"><small>developers</small><strong style="color:var(--yellow)">r--</strong><small>группа</small></div><div class="perm"><small>все остальные</small><strong style="color:var(--purple)">---</strong><small>other</small></div></div></div>
+<pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>chown anna report.txt
+chown anna:developers report.txt
+chgrp developers report.txt</code></pre>
+<p><code>chown</code> меняет владельца и при необходимости группу. <code>chgrp</code> меняет только группу. Для назначения другого владельца обычно требуются административные права: <code>sudo chown ...</code>.</p>
+<p>Флаг <code>-R</code> означает рекурсивно — применить к каталогу и содержимому. Пользуйся им только после проверки пути.</p></section>
+
+<section class="card" id="users"><div class="kicker">Часть 5</div><h2>Пользователи, UID, группы и GID</h2>
+<p>Имя — удобная подпись для человека. Внутри Linux у пользователя есть числовой идентификатор UID, а у группы — GID.</p>
+<div class="grid2"><div class="tile"><b>UID</b><span class="muted">User ID — номер пользователя.</span></div><div class="tile"><b>GID</b><span class="muted">Group ID — номер группы.</span></div><div class="tile"><b>Основная группа</b><span class="muted">Главная группа пользователя.</span></div><div class="tile"><b>Дополнительные группы</b><span class="muted">Другие группы, членом которых он является.</span></div></div>
+<table><tr><th>Команда</th><th>Что делает</th></tr><tr><td><code>whoami</code></td><td>Показать текущего пользователя.</td></tr><tr><td><code>id</code></td><td>Показать UID, GID и группы.</td></tr><tr><td><code>groups</code></td><td>Показать группы текущего пользователя.</td></tr><tr><td><code>getent passwd user</code></td><td>Найти запись пользователя.</td></tr><tr><td><code>getent group group</code></td><td>Найти запись группы.</td></tr><tr><td><code>sudo useradd -m user</code></td><td>Создать пользователя с домашним каталогом.</td></tr><tr><td><code>sudo groupadd team</code></td><td>Создать группу.</td></tr><tr><td><code>sudo usermod -aG team user</code></td><td>Добавить пользователя в дополнительную группу.</td></tr></table>
+<div class="call warn"><b>Критически важный флаг:</b> при добавлении пользователя используй <code>usermod -aG</code>. <code>-a</code> значит append — добавить к списку. Без <code>-a</code> можно заменить существующий список дополнительных групп.</div>
+<p>После изменения групп часто нужно заново войти в систему, чтобы новая сессия получила обновлённый список групп.</p></section>
+
+<section class="card" id="sudo"><div class="kicker">Часть 6</div><h2>sudo — повышенные права</h2>
+<p><code>sudo</code> разрешает выполнить отдельную команду с административными привилегиями — если это допускает политика системы.</p>
+<pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>sudo systemctl status nginx
+sudo journalctl -u nginx
+sudo -l</code></pre>
+<p><code>sudo -l</code> показывает, какие команды тебе разрешено выполнять через sudo.</p>
+<div class="call good">Короткий ответ для собеседования: «Я стараюсь работать под обычным пользователем и применять sudo только для команд, которым нужны административные права. Так ниже риск случайно повредить систему».</div>
+<p>Перед sudo-командой проверь: что команда изменит, какой путь использует и действительно ли нужны повышенные права. Не работай постоянно от root без необходимости.</p></section>
+
+<section class="card" id="umask"><div class="kicker">Часть 7</div><h2>umask — стартовые права новых файлов</h2>
+<p>Когда приложение создаёт файл или каталог, оно запрашивает базовые права. <code>umask</code> — маска, которая убирает некоторые права из запрошенного режима.</p>
+<div class="visual"><div class="grid2"><div class="tile"><b>Обычный файл</b><strong style="font-size:25px">666</strong><span class="muted">rw-rw-rw- — типовая база</span></div><div class="tile"><b>Каталог</b><strong style="font-size:25px">777</strong><span class="muted">rwxrwxrwx — типовая база</span></div></div><p style="text-align:center;font-size:22px;color:var(--blue)">umask 022</p><div class="grid2"><div class="tile"><b style="color:var(--green)">Файл: 644</b><span class="muted">rw-r--r--</span></div><div class="tile"><b style="color:var(--green)">Каталог: 755</b><span class="muted">rwxr-xr-x</span></div></div></div>
+<pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>umask
+umask 027
+touch test-file
+mkdir test-dir
+ls -ld test-file test-dir</code></pre>
+<p>При типичном <code>umask 027</code> ожидай файл 640 и каталог 750, если программа запрашивает стандартные базовые режимы. Реальный итог зависит от режима, который запросило приложение.</p></section>
+
+<section class="card" id="special"><div class="kicker">Бонус: распознать и понимать</div><h2>setgid и sticky bit</h2>
+<div class="grid2"><div class="tile"><b style="color:var(--purple)">setgid на каталоге</b><p>Новые файлы внутри обычно наследуют группу каталога. Удобно для общей папки команды.</p><pre><code>chmod g+s shared/</code></pre></div><div class="tile"><b style="color:var(--yellow)">sticky bit на каталоге</b><p>В общей папке ограничивает удаление чужих файлов. Пример — <code>/tmp</code>.</p><pre><code>chmod +t shared/</code></pre></div></div>
+<p>Посмотри права <code>ls -ld /tmp</code>: часто увидишь в конце <code>t</code>, например <code>drwxrwxrwt</code>.</p><details><summary>Что такое setuid?</summary><p>У исполняемого файла setuid может дать процессу эффективный UID владельца файла. Это чувствительный механизм; не включай его на своих файлах просто ради эксперимента.</p></details></section>
+
+<section class="card" id="lab"><div class="kicker">Часть 8 · 7 практических заданий</div><h2>Лабораторная работа в VM</h2>
+<p>Выполняй от обычного пользователя Ubuntu/Debian. Всё создаём только в тестовой папке внутри домашнего каталога.</p>
+<div class="call good">Безопасность: не меняй права системных файлов и не применяй chmod/chown -R к системным путям. Все команды ниже ограничены <code>~/linux-permissions-lab</code>.</div>
+<div class="task"><div class="taskhead"><b>Задание 1. Создай лабораторную</b><span class="pill">5 минут</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>mkdir -p ~/linux-permissions-lab
+cd ~/linux-permissions-lab
+printf 'database_host=localhost\n' > app.conf
+printf '#!/bin/sh\necho deploy started\n' > deploy.sh
+ls -l</code></pre><p>Ответь письменно: кто создал файлы, какие права выдались автоматически и какая команда показывает umask?</p><label class="checkrow"><input type="checkbox" class="done"> Выполнено и проверено в VM</label></div>
+<div class="task"><div class="taskhead"><b>Задание 2. Применить права буквами</b><span class="pill">5 минут</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>chmod u=rw,g=r,o= app.conf
+chmod u+rwx,go= deploy.sh
+ls -l</code></pre><p>Добейся: app.conf доступен владельцу на чтение/запись, группе только чтение; deploy.sh доступен только владельцу и может запускаться им.</p><label class="checkrow"><input type="checkbox" class="done"> Права соответствуют заданию</label></div>
+<div class="task"><div class="taskhead"><b>Задание 3. Повтори через числа</b><span class="pill">5 минут</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>chmod 640 app.conf
+chmod 700 deploy.sh
+stat -c '%A %a %n' app.conf deploy.sh</code></pre><p>Объясни вслух расчёт 640 и 700, не глядя в таблицу.</p><label class="checkrow"><input type="checkbox" class="done"> Объяснил числа и проверил stat</label></div>
+<div class="task"><div class="taskhead"><b>Задание 4. Исследуй свой UID и группы</b><span class="pill">5 минут</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>whoami
+id
+groups
+getent passwd "$(whoami)"</code></pre><p>Запиши имя текущего пользователя, UID, основную группу и дополнительные группы. Не нужно отправлять мне личные данные системы, достаточно объяснить значения.</p><label class="checkrow"><input type="checkbox" class="done"> Нашёл UID/GID и группы</label></div>
+<div class="task"><div class="taskhead"><b>Задание 5. Проверь umask</b><span class="pill">5 минут</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>umask
+umask 027
+touch file-027
+mkdir dir-027
+ls -ld file-027 dir-027
+umask 022</code></pre><p>Сравни реальные права новых файла и каталога. Если результат отличается от 640/750, запиши вывод и исследуй причину.</p><label class="checkrow"><input type="checkbox" class="done"> Проверил и понял результат umask</label></div>
+<div class="task"><div class="taskhead"><b>Задание 6. Увидь Permission denied</b><span class="pill">5 минут</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>chmod 000 app.conf
+cat app.conf
+chmod 640 app.conf
+cat app.conf</code></pre><p>Под обычным пользователем первая попытка чтения должна быть запрещена. После возврата 640 владелец снова читает файл. Если ты root, обычная проверка может вести себя иначе.</p><label class="checkrow"><input type="checkbox" class="done"> Получил отказ и восстановил права</label></div>
+<div class="task"><div class="taskhead"><b>Задание 7. Мини-инцидент: сервис не читает конфиг</b><span class="pill">7 минут</span></div><p>Представь, приложение запускается от пользователя <code>appuser</code>, а конфиг принадлежит тебе и имеет права 600. Приложение получает <code>Permission denied</code>.</p><p>Не меняй системные аккаунты. На своём листе предложи безопасное решение через группу: какая группа должна владеть файлом, какие права нужны группе и как проверить результат? Дополнительно посмотри на существующий пример:</p><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>ls -l app.conf
+namei -l "$HOME/linux-permissions-lab/app.conf"</code></pre><p>Подумай: права должны позволить сервису прочитать конфиг, но не давать всем пользователям его изменять.</p><label class="checkrow"><input type="checkbox" class="done"> Составил решение и объяснил принцип минимальных прав</label></div>
+<div class="call warn">Пока не создавай системного пользователя и не меняй владельцев реальных сервисов. Задание 7 — сначала проектирование решения. Полноценную настройку сервисного пользователя сделаем в отдельной лабораторной.</div>
+<p><b>Прогресс лабораторной:</b> <span id="labCount">0/7</span></p><div class="track"><i id="labBar"></i></div></section>
+
+<section class="card" id="interview"><div class="kicker">Часть 9 · подготовка к собеседованию</div><h2>Короткие ответы, которые можно произнести</h2>
+<p>Не нужно заучивать определения дословно. Запомни смысл и попробуй сказать своими словами. Под каждым вопросом есть простой вариант ответа и раскрытие.</p>
+<details><summary>1. Что такое права доступа в Linux?</summary><p><b>Коротко:</b> «Это правила, которые определяют, кто может читать, менять или запускать файл».</p><p><b>Подробнее:</b> «Права разделены на владельца, группу и остальных пользователей. Для каждого класса задаются read, write и execute».</p></details>
+<details><summary>2. Что означают r, w и x?</summary><p><b>Коротко:</b> «r — чтение, w — запись, x — выполнение».</p><p><b>Подробнее:</b> «У каталога x означает возможность проходить через него, а w — изменять список его элементов».</p></details>
+<details><summary>3. Как прочитать -rwxr-xr--?</summary><p><b>Коротко:</b> «Владелец имеет все права, группа — чтение и выполнение, остальные — только чтение».</p><p><b>Подробнее:</b> «Первый символ — тип объекта, дальше идут три блока по три права».</p></details>
+<details><summary>4. Что делает chmod?</summary><p><b>Коротко:</b> «Меняет права доступа файла или каталога».</p><p><b>Пример:</b> «chmod 640 file даст владельцу чтение и запись, группе чтение, остальным ничего».</p></details>
+<details><summary>5. Чем отличаются chmod 644 и chmod 755?</summary><p><b>Коротко:</b> «644 обычно для обычного читаемого файла, 755 добавляет право выполнения владельцу, группе и остальным».</p></details>
+<details><summary>6. Что такое владелец и группа файла?</summary><p><b>Коротко:</b> «Владелец — пользователь, которому принадлежит файл. Группа — набор пользователей, для которых действует групповой блок прав».</p></details>
+<details><summary>7. Для чего нужны chown и chgrp?</summary><p><b>Коротко:</b> «chown меняет владельца, chgrp меняет группу файла».</p></details>
+<details><summary>8. Что такое UID и GID?</summary><p><b>Коротко:</b> «UID — числовой ID пользователя, GID — числовой ID группы».</p></details>
+<details><summary>9. Что делает sudo?</summary><p><b>Коротко:</b> «Позволяет выполнить команду с повышенными правами, если это разрешено настройками».</p><p><b>Плюс:</b> «Я использую sudo только там, где это нужно, а не работаю постоянно от root».</p></details>
+<details><summary>10. Что такое umask?</summary><p><b>Коротко:</b> «Это маска, которая убирает часть прав при создании новых файлов и каталогов».</p></details>
+<details><summary>11. Что делает usermod -aG?</summary><p><b>Коротко:</b> «Добавляет пользователя в дополнительную группу, сохраняя его остальные дополнительные группы».</p></details>
+<details><summary>12. Почему опасно ставить chmod 777?</summary><p><b>Коротко:</b> «Потому что всем пользователям даются чтение, запись и выполнение. Это может открыть данные для изменения и создать дыру в безопасности».</p></details>
+<details><summary>13. Почему пользователь видит Permission denied?</summary><p><b>Коротко:</b> «У него может не хватать прав на файл или один из каталогов в пути, либо доступ ограничен дополнительными правилами».</p></details>
+<details><summary>14. Как посмотреть пользователя, UID и группы?</summary><p><b>Коротко:</b> «whoami показывает имя, id показывает UID, GID и группы».</p></details>
+<details><summary>15. Что такое sticky bit?</summary><p><b>Коротко:</b> «На общем каталоге он ограничивает удаление чужих файлов. Пример — /tmp».</p></details>
+</section>
+
+<section class="card" id="exam"><div class="kicker">Часть 10 · мини-экзамен</div><h2>Проверь, что понял</h2><p>Выбери ответ. После проверки увидишь объяснение. Цель — минимум 8 из 10.</p>
+<div id="quiz"></div><button class="btn" onclick="gradeQuiz()">Проверить экзамен</button><div id="quizResult" class="call" style="display:none"></div></section>
+
+<section class="card" id="report"><div class="kicker">Финиш · отчёт ментору</div><h2>Что отправить после урока</h2>
+<p>Отметь выполненные задания, затем заполни отчёт. Можешь скопировать текст и отправить мне в чат.</p>
+<div class="tile"><b>Критерии зачёта урока</b>
+<div class="checkrow"><input type="checkbox" id="cTheory"><label for="cTheory">Экзамен — минимум 8/10</label></div>
+<div class="checkrow"><input type="checkbox" id="cLab"><label for="cLab">Выполнены все 7 практических заданий</label></div>
+<div class="checkrow"><input type="checkbox" id="cSpeak"><label for="cSpeak">Могу без подсказки объяснить rwx, chmod 640 и sudo</label></div>
+</div>
+<textarea id="reportText" placeholder="Мой результат:&#10;Экзамен: __/10&#10;Практика: __/7&#10;Команды, которые выполнял:&#10;Что оказалось сложным:&#10;На какие вопросы собеседования пока трудно отвечать:"></textarea>
+<div class="row"><button class="btn" onclick="downloadReport()">Скачать отчёт .txt</button><button class="btn alt" onclick="saveAll()">Сохранить прогресс в браузере</button><span class="small" id="saved"></span></div>
+<div class="call good">Важно: я буду проверять не только итоговый балл, но и то, можешь ли ты объяснить, почему выбрал именно эти права. Это и есть навык, который пригодится на работе.</div>
+</section>
+
+<section class="card" id="lesson06">
+<div class="kicker">Вторая часть файла · отдельное занятие</div><h2>Урок 06 — ACL и диагностика прав доступа</h2>
+<p class="lead">Продолжаем тему прав, но выходим за рамки обычной схемы owner/group/others. Научишься давать доступ отдельному пользователю или группе, не меняя владельца файла и не открывая его всем.</p>
+<div class="tags"><span class="tag">120 минут</span><span class="tag">7 практических заданий</span><span class="tag">getfacl / setfacl</span><span class="tag">Permission denied</span></div>
+<div class="grid3" style="margin-top:15px"><div class="tile"><b>0–15 мин</b><span class="muted">Повтор chmod, chown, umask</span></div><div class="tile"><b>15–35 мин</b><span class="muted">Зачем понадобились ACL</span></div><div class="tile"><b>35–60 мин</b><span class="muted">getfacl и setfacl</span></div><div class="tile"><b>60–75 мин</b><span class="muted">ACL mask и default ACL</span></div><div class="tile"><b>75–90 мин</b><span class="muted">Диагностика Permission denied</span></div><div class="tile"><b>90–112 мин</b><span class="muted">7 лабораторных заданий</span></div><div class="tile"><b>112–120 мин</b><span class="muted">Экзамен и отчёт</span></div></div>
+<div class="call warn">Сначала закончи урок 05 и его экзамен. Урок 06 опирается на понимание rwx, owner/group, chmod и umask.</div>
+</section>
+
+<section class="card" id="acl-concept"><div class="kicker">Урок 06 · часть 1</div><h2>Зачем нужны ACL?</h2>
+<p>В обычных правах Linux есть три блока: владелец, группа и остальные. Представь ситуацию: конфигурационный файл принадлежит пользователю <code>deploy</code>, группа файла — <code>devops</code>. Нужно дать читать файл ещё одному конкретному пользователю <code>auditor</code>, но не давать доступ всем остальным.</p>
+<p>Обычная модель rwx не может отдельно описать такого дополнительного пользователя. Если переназначить группу, можно случайно изменить доступ для других участников. Здесь помогают ACL.</p>
+<div class="visual"><div class="tile" style="text-align:center"><b>Файл app.conf</b><span class="muted">Владелец: deploy · Группа: devops</span></div><div style="text-align:center;font-size:25px;color:var(--blue)">↓</div><div class="grid2"><div class="tile"><b>Обычные права</b><span class="muted">Владелец / группа / остальные</span></div><div class="tile"><b>ACL</b><span class="muted">Можно добавить отдельного auditor или отдельную группу</span></div></div><div style="text-align:center;font-size:25px;color:var(--green)">↓</div><div class="tile" style="text-align:center"><b>Доступ ровно тем, кому он нужен</b><span class="muted">Без необходимости делать файл доступным всем</span></div></div>
+<div class="call good">Простыми словами: ACL — дополнительные правила доступа к файлу или каталогу. Они позволяют выдать права конкретному пользователю или группе сверх базовых трёх блоков rwx.</div>
+<h3>Как сказать на собеседовании</h3><div class="call good">«ACL расширяет стандартные права Linux. С его помощью можно выдать доступ отдельному пользователю или группе, не меняя владельца файла и не открывая доступ всем остальным».</div>
+<h3>Когда это полезно DevOps-инженеру?</h3><ul><li>Веб-сервису нужно читать конфиг, который принадлежит администратору.</li><li>Команде поддержки нужен доступ к логам, но менять их нельзя.</li><li>В общей папке нескольким группам нужен разный набор прав.</li></ul></section>
+
+<section class="card" id="acl-tools"><div class="kicker">Урок 06 · часть 2</div><h2>getfacl и setfacl</h2>
+<p><code>getfacl</code> показывает ACL, а <code>setfacl</code> изменяет ACL.</p><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>getfacl app.conf
+setfacl -m u:auditor:r-- app.conf
+getfacl app.conf</code></pre>
+<table><tr><th>Запись ACL</th><th>Значение</th></tr><tr><td><code>u::rw-</code></td><td>Права владельца файла</td></tr><tr><td><code>u:auditor:r--</code></td><td>Права отдельного пользователя auditor</td></tr><tr><td><code>g::r--</code></td><td>Права группы-владельца</td></tr><tr><td><code>g:developers:rw-</code></td><td>Права дополнительной группы developers</td></tr><tr><td><code>m::r--</code></td><td>ACL mask — предел эффективных прав для групповых и именованных записей</td></tr><tr><td><code>o::---</code></td><td>Права остальных</td></tr></table>
+<pre><button class="copy" onclick="copyCode(this)">Копировать</button><code># Дать пользователю auditor право читать
+setfacl -m u:auditor:r-- app.conf
+
+# Дать группе developers чтение и запись
+setfacl -m g:developers:rw- app.conf
+
+# Удалить одну запись пользователя
+setfacl -x u:auditor app.conf
+
+# Удалить расширенные ACL-записи
+setfacl -b app.conf</code></pre>
+<p>В команде <code>setfacl -m u:auditor:r-- app.conf</code>: <code>-m</code> изменяет запись, <code>u</code> означает пользователя, <code>auditor</code> — имя пользователя, <code>r--</code> — только чтение.</p>
+<div class="call warn"><code>setfacl -b</code> удаляет расширенные ACL-записи у объекта. Не применяй эту команду рекурсивно к важным папкам без понимания последствий.</div>
+<p>В Debian/Ubuntu утилиты обычно идут из пакета <code>acl</code>. Если команды не найдены, можно проверить и установить пакет:</p><pre><code>getfacl --version
+sudo apt update
+sudo apt install acl</code></pre></section>
+
+<section class="card" id="acl-mask"><div class="kicker">Урок 06 · часть 3</div><h2>ACL mask и default ACL</h2>
+<p>ACL mask ограничивает максимальные эффективные права для именованных пользователей, именованных групп и группы-владельца. Она не ограничивает права владельца файла и блока others.</p>
+<div class="visual"><div class="grid2"><div class="tile"><b>Запись пользователя</b><strong style="font-size:25px;color:var(--blue)">rwx</strong><span class="muted">Запрошенные права</span></div><div class="tile"><b>ACL mask</b><strong style="font-size:25px;color:var(--yellow)">r--</strong><span class="muted">Максимально доступные права</span></div></div><div style="text-align:center;font-size:26px;color:var(--green)">↓</div><div class="tile" style="text-align:center"><b>Effective: r--</b><span class="muted">Фактически только чтение</span></div></div>
+<p>Если в <code>getfacl</code> видишь <code>effective:</code>, это объясняет, как маска ограничила конкретную запись.</p><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>setfacl -m u:auditor:rwx,m::r-- app.conf
+getfacl app.conf</code></pre>
+<h3>Default ACL</h3><p>Обычная ACL-запись действует на существующий объект. Default ACL задаётся каталогу и используется как шаблон для новых объектов внутри него.</p><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>setfacl -d -m g:developers:rx shared/
+getfacl shared/</code></pre>
+<div class="call good">Ответ для собеседования: «Default ACL задаёт шаблон прав, который наследуют новые объекты внутри каталога. Это удобно для общих рабочих директорий».</div>
+<p>Унаследованные права также ограничиваются режимом, который приложение запрашивает при создании файла или каталога. Поэтому всегда проверяй итог через <code>getfacl</code>.</p></section>
+
+<section class="card" id="acl-debug"><div class="kicker">Урок 06 · часть 4</div><h2>Диагностика Permission denied</h2>
+<p>Ошибка доступа не всегда означает, что на самом файле нет права чтения. Linux должен пройти по всем каталогам пути. Если для одного из родительских каталогов не хватает права <code>x</code>, файл недоступен по этому пути.</p>
+<div class="visual"><div class="tile"><b>/</b><span class="muted">Нужен проход x</span></div><div style="text-align:center;color:var(--blue)">↓</div><div class="tile"><b>/srv</b><span class="muted">Нужен проход x</span></div><div style="text-align:center;color:var(--blue)">↓</div><div class="tile"><b>/srv/app</b><span class="muted">Нужен проход x</span></div><div style="text-align:center;color:var(--blue)">↓</div><div class="tile"><b>/srv/app/config.yml</b><span class="muted">Нужно право r для чтения</span></div></div>
+<pre><button class="copy" onclick="copyCode(this)">Копировать</button><code># Права на каждом компоненте пути
+namei -l /srv/app/config.yml
+
+# ACL конкретного объекта
+getfacl /srv/app/config.yml
+
+# Пользователь и его группы
+id
+whoami
+
+# Проверить чтение от сервисного пользователя
+sudo -u appuser cat /srv/app/config.yml</code></pre>
+<p><code>namei -l</code> особенно полезна: она показывает права всех каталогов в пути, а не только последнего файла.</p>
+<h3>Порядок диагностики</h3><ol><li>Выяснить, от какого пользователя запущен процесс.</li><li>Проверить UID и группы через <code>id</code>.</li><li>Посмотреть права, владельца и группу файла через <code>stat</code> или <code>ls -l</code>.</li><li>Проверить каждый каталог пути через <code>namei -l</code>.</li><li>Посмотреть ACL через <code>getfacl</code>.</li><li>Повторить безопасную проверку от имени сервисного пользователя.</li><li>Выдать минимально необходимые права и проверить снова.</li></ol>
+<div class="call good">Короткий ответ: «При Permission denied я сначала выясняю пользователя процесса, затем проверяю права файла и всех родительских каталогов. Если обычных rwx недостаточно для объяснения, смотрю ACL через getfacl. После изменения проверяю доступ от имени сервисного пользователя».</div></section>
+
+<section class="card" id="acl-lab"><div class="kicker">Урок 06 · практика</div><h2>7 практических заданий по ACL</h2><p>Работай в Ubuntu/Debian VM. Все файлы будут в отдельной тестовой папке в <code>/tmp</code>; не используй реальные конфиги или системные каталоги.</p><div class="call warn">Для заданий 3–7 понадобятся sudo и утилиты acl. Если команда не найдена или нет sudo, запиши это и не пытайся обходить ограничения.</div>
+<div class="task"><div class="taskhead"><b>1. Проверить инструменты</b><span class="pill">5 мин</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>getfacl --version
+setfacl --version
+id
+namei --version</code></pre><p>Запиши, какие команды доступны. При необходимости установи пакет <code>acl</code>.</p><label class="checkrow"><input class="acl-done" type="checkbox"> Выполнено в VM</label></div>
+<div class="task"><div class="taskhead"><b>2. Подготовить безопасный каталог</b><span class="pill">5 мин</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>LAB="/tmp/linux-acl-lab-$USER"
+mkdir -p "$LAB"
+chmod 755 "$LAB"
+printf 'backup schedule: 02:00\n' > "$LAB/app.conf"
+chmod 640 "$LAB/app.conf"
+ls -ld "$LAB"
+ls -l "$LAB/app.conf"
+getfacl "$LAB/app.conf"</code></pre><p>Объясни владельца, группу и значение 640.</p><label class="checkrow"><input class="acl-done" type="checkbox"> Выполнено и проверено</label></div>
+<div class="task"><div class="taskhead"><b>3. Создать тестовые группу и пользователя</b><span class="pill">5 мин</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>getent group aclteam || sudo groupadd aclteam
+id aclguest || sudo useradd -M -g aclteam -s /usr/sbin/nologin aclguest
+id aclguest</code></pre><p>Это отдельная учебная учётная запись без домашнего каталога и интерактивной оболочки. Если она уже существует, убедись, что это твой тестовый пользователь.</p><label class="checkrow"><input class="acl-done" type="checkbox"> Тестовые сущности созданы/проверены</label></div>
+<div class="task"><div class="taskhead"><b>4. Дать тестовому пользователю читать файл</b><span class="pill">5 мин</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>LAB="/tmp/linux-acl-lab-$USER"
+sudo setfacl -m u:aclguest:r-- "$LAB/app.conf"
+getfacl "$LAB/app.conf"
+sudo -u aclguest cat "$LAB/app.conf"</code></pre><p>Цель: aclguest читает конфиг, хотя не является владельцем файла.</p><label class="checkrow"><input class="acl-done" type="checkbox"> ACL выдан и чтение проверено</label></div>
+<div class="task"><div class="taskhead"><b>5. Убедиться, что запись запрещена</b><span class="pill">5 мин</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>LAB="/tmp/linux-acl-lab-$USER"
+sudo -u aclguest sh -c "echo test >> '$LAB/app.conf'"
+getfacl "$LAB/app.conf"</code></pre><p>Ожидаемо: чтение разрешено, изменение запрещено. Объясни, почему это лучше, чем открывать запись всем через 666.</p><label class="checkrow"><input class="acl-done" type="checkbox"> Запись запрещена, причина понятна</label></div>
+<div class="task"><div class="taskhead"><b>6. Настроить default ACL</b><span class="pill">5 мин</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>LAB="/tmp/linux-acl-lab-$USER"
+sudo setfacl -d -m u:aclguest:r-x "$LAB"
+touch "$LAB/new-file"
+mkdir "$LAB/new-dir"
+getfacl "$LAB"
+getfacl "$LAB/new-file"
+getfacl "$LAB/new-dir"</code></pre><p>Посмотри, какие default записи есть у каталога и что унаследовали новые объекты. Сравни фактический вывод, не угадывай заранее.</p><label class="checkrow"><input class="acl-done" type="checkbox"> Default ACL настроен и исследован</label></div>
+<div class="task"><div class="taskhead"><b>7. Диагностировать доступ и убрать тестовую среду</b><span class="pill">7 мин</span></div><pre><button class="copy" onclick="copyCode(this)">Копировать</button><code>LAB="/tmp/linux-acl-lab-$USER"
+namei -l "$LAB/app.conf"
+getfacl "$LAB/app.conf"
+sudo -u aclguest test -r "$LAB/app.conf" && echo "read: yes"
+sudo -u aclguest test -w "$LAB/app.conf" && echo "write: yes" || echo "write: no"
+
+# Перед удалением проверь, что LAB — именно твой тестовый каталог:
+printf '%s\n' "$LAB"
+sudo setfacl -b "$LAB/app.conf"
+sudo setfacl -k "$LAB"
+sudo userdel aclguest
+sudo groupdel aclteam
+rm -rf -- "$LAB"</code></pre><p>Если aclguest или aclteam существовали до лабораторной или используются ещё где-то, не удаляй их. Уборку выполняй только для созданных тобой тестовых сущностей.</p><label class="checkrow"><input class="acl-done" type="checkbox"> Диагностика выполнена, тестовая среда убрана</label></div>
+<p><b>Прогресс практики ACL:</b> <span id="aclLabCount">0/7</span></p><div class="track"><i id="aclLabBar"></i></div></section>
+
+<section class="card" id="acl-interview"><div class="kicker">Урок 06 · собеседование</div><h2>12 вопросов по ACL</h2>
+<details><summary>1. Что такое ACL?</summary><p>«Это расширенные правила доступа. Они дают права отдельному пользователю или группе, не меняя владельца и не открывая файл всем».</p></details>
+<details><summary>2. Чем ACL отличается от обычных rwx?</summary><p>«Обычные права имеют три блока: владелец, группа и остальные. ACL позволяет добавлять отдельные правила для дополнительных пользователей и групп».</p></details>
+<details><summary>3. Как посмотреть ACL файла?</summary><p>«Командой getfacl имя_файла».</p></details>
+<details><summary>4. Как дать auditor чтение файла?</summary><p>«setfacl -m u:auditor:r-- file».</p></details>
+<details><summary>5. Что такое ACL mask?</summary><p>«Это предел эффективных прав для именованных пользователей и групп, а также группы-владельца».</p></details>
+<details><summary>6. Что такое default ACL?</summary><p>«Это ACL-шаблон на каталоге для новых объектов, создаваемых внутри».</p></details>
+<details><summary>7. Почему ls -l может показать плюс после прав?</summary><p>«Обычно это признак расширенной ACL. Подробности смотрю через getfacl».</p></details>
+<details><summary>8. Что делать при Permission denied?</summary><p>«Проверить пользователя процесса, права файла, все каталоги по пути и ACL. Для пути использую namei -l».</p></details>
+<details><summary>9. Что делает namei -l?</summary><p>«Показывает компоненты пути и права на каждом из них».</p></details>
+<details><summary>10. Как проверить чтение от имени appuser?</summary><p>«Например, sudo -u appuser cat /path/to/file».</p></details>
+<details><summary>11. ACL на файле обходит закрытый родительский каталог?</summary><p>«Нет. Для доступа по пути всё равно нужны права прохода x на каталогах».</p></details>
+<details><summary>12. Как удалить ACL-запись?</summary><p>«setfacl -x удаляет выбранную запись, setfacl -b удаляет расширенные ACL-записи на объекте».</p></details>
+</section>
+
+<section class="card" id="acl-exam"><div class="kicker">Урок 06 · экзамен</div><h2>Экзамен по ACL — 10 вопросов</h2><p>Цель — минимум 8/10. Сначала ответь самостоятельно, затем проверь результат.</p><div id="aclQuiz"></div><button class="btn" onclick="gradeAcl()">Проверить экзамен ACL</button><div id="aclQuizResult" class="call" style="display:none"></div></section>
+
+<section class="card" id="acl-report"><div class="kicker">Урок 06 · отчёт ментору</div><h2>Отчёт по двум занятиям</h2><p>Уроки 05 и 06 — два самостоятельных занятия. Их можно проходить в разные дни. Теория уроков 01–04 уже сдана; повторно её экзаменовать не будем.</p>
+<div class="tile"><b>Урок 05 — права и пользователи</b><div class="checkrow"><input type="checkbox" id="l5Theory"><label for="l5Theory">Тест урока 05 — минимум 8/10</label></div><div class="checkrow"><input type="checkbox" id="l5Practice"><label for="l5Practice">7 практических заданий урока 05 выполнены</label></div><div class="checkrow"><input type="checkbox" id="l5Speak"><label for="l5Speak">Могу объяснить rwx, chmod, chown, umask, sudo</label></div></div>
+<div class="tile" style="margin-top:12px"><b>Урок 06 — ACL и диагностика</b><div class="checkrow"><input type="checkbox" id="l6Theory"><label for="l6Theory">Тест урока 06 — минимум 8/10</label></div><div class="checkrow"><input type="checkbox" id="l6Practice"><label for="l6Practice">7 практических заданий урока 06 выполнены</label></div><div class="checkrow"><input type="checkbox" id="l6Speak"><label for="l6Speak">Могу объяснить ACL, mask, default ACL и namei</label></div></div>
+<textarea id="aclReport" placeholder="Урок 05: тест __/10; практика __/7\nУрок 06: тест __/10; практика __/7\nКоманды, которые выполнял:\nЧто получилось не сразу:\nЧто пока не могу объяснить:\nОшибки или сообщения терминала:"></textarea>
+<div class="row"><button class="btn" onclick="downloadAclReport()">Скачать общий отчёт</button><button class="btn alt" onclick="saveAcl()">Сохранить</button><span class="small" id="aclSaved"></span></div>
+<div class="call good">Когда пришлёшь отчёт, я проверю результаты двух занятий по отдельности. Если ACL пока не усвоился, следующий урок начнём с короткой практической тренировки, а не с новой сложной темы.</div></section>
+
+<footer>Linux for DevOps · Урок 05 · Понимать → выполнять → объяснять → повторять</footer>
+</main></div>
+<script>
+const questions=[
+{q:"Что означает право x для каталога?",a:["Можно запустить каталог как программу","Можно проходить через каталог и обращаться к объектам внутри","Можно удалять всё содержимое"],c:1,e:"Для каталога x — это право прохода/search. Для чтения списка имён обычно нужно r."},
+{q:"Какие права задаёт chmod 640 file?",a:["rwxr-----","rw-r-----","rw-r--r--"],c:1,e:"6 = rw-, 4 = r--, 0 = ---. Итого rw-r-----."},
+{q:"Какая команда показывает UID и группы текущего пользователя?",a:["id","pwd","file"],c:0,e:"id показывает UID, основной GID и дополнительные группы."},
+{q:"Что делает chmod u+x script.sh?",a:["Убирает выполнение у владельца","Добавляет выполнение владельцу","Делает файл доступным всем"],c:1,e:"u — владелец, + — добавить, x — право выполнения."},
+{q:"Что опасно в usermod -G group user без -a?",a:["Может заменить список дополнительных групп","Удаляет домашний каталог","Меняет UID на 0"],c:0,e:"Для добавления к существующим группам используй usermod -aG."},
+{q:"Что обычно делает sudo?",a:["Запускает команду с разрешёнными повышенными правами","Всегда переключает пользователя навсегда на root","Меняет владельца текущего файла"],c:0,e:"sudo даёт возможность выполнить отдельную команду с повышенными привилегиями согласно политике."},
+{q:"При типичной umask 022 какие права получит новый обычный файл при базовом режиме 666?",a:["600","644","755"],c:1,e:"022 убирает групповую и общую запись: получается 644."},
+{q:"Как посмотреть владельца и права подробно?",a:["stat file","whoami file","grep -l file"],c:0,e:"stat показывает метаданные: тип, размер, владельца, группу, права и временные метки."},
+{q:"Для чего используется chgrp?",a:["Изменить группу-владельца","Изменить содержимое файла","Показать группы текущего процесса"],c:0,e:"chgrp меняет группу файла или каталога."},
+{q:"Почему chmod 777 обычно плохая идея для конфигурационного файла?",a:["Файл станет слишком маленьким","Все пользователи смогут читать, изменять и выполнять его","Linux перестанет видеть inode"],c:1,e:"777 даёт всем классам rwx. Для конфигов обычно нужен более узкий доступ."}
+];
+function renderQuiz(){let root=document.getElementById('quiz');root.innerHTML=questions.map((q,i)=>`<div class="question" data-q="${i}"><b>${i+1}. ${q.q}</b>${q.a.map((a,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join('')}<div class="fb" id="fb${i}"></div></div>`).join('')}
+function gradeQuiz(){let score=0,answered=0;questions.forEach((q,i)=>{let sel=document.querySelector(`input[name=q${i}]:checked`),fb=document.getElementById('fb'+i);fb.className='fb';if(sel){answered++;let ok=+sel.value===q.c;if(ok)score++;fb.classList.add(ok?'ok':'no');fb.textContent=(ok?'Верно. ':'Пока неверно. ')+q.e}else{fb.classList.add('no');fb.textContent='Ответ не выбран. '+q.e}});let r=document.getElementById('quizResult');r.style.display='block';r.innerHTML=`<b>Результат: ${score}/10</b><br>${score>=8?'Цель достигнута. Теперь проверь, что можешь объяснить ответы своими словами.':'Нужно повторить ошибки и пройти тест ещё раз.'} Ответов дано: ${answered}/10.`;localStorage.setItem('linux05_score',score);updateProgress()}
+function checkPerm(){let v=(document.getElementById('permInput').value||'').replace(/\s/g,'');let f=document.getElementById('permFb');f.className='fb '+(v==='rw-r-----'?'ok':'no');f.textContent=v==='rw-r-----'?'Верно! 6 = rw-, 4 = r--, 0 = ---':'Пока не так. Разложи каждую цифру отдельно: 6=4+2, 4=4, 0=ничего.'}
+function copyCode(btn){let t=btn.parentElement.querySelector('code').innerText;navigator.clipboard?.writeText(t);btn.textContent='Скопировано';setTimeout(()=>btn.textContent='Копировать',1200)}
+function labUpdate(){let n=document.querySelectorAll('.done:checked').length;document.getElementById('labCount').textContent=n+'/7';document.getElementById('labBar').style.width=(n/7*100)+'%';localStorage.setItem('linux05_lab',n);updateProgress()}
+function updateProgress(){let d1=document.querySelectorAll('.done:checked').length,d2=document.querySelectorAll('.acl-done:checked').length;let s1=localStorage.getItem('linux05_score')!==null?1:0,s2=localStorage.getItem('linux06_score')!==null?1:0;let pct=Math.round(((d1+d2)/14*.7)+((s1+s2)/2*.3))*100;document.getElementById('bar').style.width=pct+'%';document.getElementById('pct').textContent=pct+'%'}
+function saveAll(){let data={notes:document.getElementById('reportText').value,lab:[...document.querySelectorAll('.done')].map(x=>x.checked),checks:['cTheory','cLab','cSpeak'].map(id=>document.getElementById(id).checked)};localStorage.setItem('linux05_data',JSON.stringify(data));document.getElementById('saved').textContent='Прогресс сохранён в этом браузере.'}
+function loadAll(){let d=JSON.parse(localStorage.getItem('linux05_data')||'null');if(d){document.getElementById('reportText').value=d.notes||'';document.querySelectorAll('.done').forEach((x,i)=>x.checked=!!d.lab?.[i]);['cTheory','cLab','cSpeak'].forEach((id,i)=>document.getElementById(id).checked=!!d.checks?.[i])}labUpdate();updateProgress()}
+function downloadReport(){saveAll();let txt=document.getElementById('reportText').value+'\n\nПрактические задания: '+document.querySelectorAll('.done:checked').length+'/7\nЭкзамен: '+(localStorage.getItem('linux05_score')??'не пройден')+'/10\n';let blob=new Blob([txt],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='linux_lesson05_report.txt';a.click();URL.revokeObjectURL(a.href)}
+renderQuiz();loadAll();document.querySelectorAll('.done').forEach(x=>x.addEventListener('change',labUpdate));
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active')}));
+
+const aclQuestions=[
+{q:"Для чего нужен ACL?",a:["Чтобы дать дополнительные права отдельному пользователю или группе","Чтобы изменить inode файла","Чтобы заменить sudo"],c:0,e:"ACL расширяет базовую модель owner/group/others."},
+{q:"Какая команда показывает ACL?",a:["getfacl","chmod","groups"],c:0,e:"getfacl читает и выводит ACL объекта."},
+{q:"Что означает setfacl -m u:auditor:r-- file?",a:["Убрать пользователя auditor","Дать auditor право чтения","Сделать auditor владельцем"],c:1,e:"-m изменяет запись, u — пользователь, r-- — право чтения."},
+{q:"Что такое default ACL?",a:["ACL, применяемая только к root","Шаблон ACL на каталоге для новых объектов внутри него","Список sudo-команд"],c:1,e:"Default ACL задаёт наследуемые настройки для новых объектов в каталоге."},
+{q:"На что влияет ACL mask?",a:["На максимальные эффективные права именованных users/groups и owning group","На права владельца и others","На UID процесса"],c:0,e:"ACL mask ограничивает соответствующие групповые и именованные записи. Owner и other ею не ограничиваются."},
+{q:"Что обычно означает символ + в конце прав ls -l?",a:["Файл исполняемый","Есть расширенная ACL","Файл является ссылкой"],c:1,e:"Плюс обычно указывает на расширенные ACL; детали покажет getfacl."},
+{q:"Что проверяет namei -l /path/to/file?",a:["Только размер файла","Права и компоненты каждого участка пути","Содержимое файла"],c:1,e:"Команда помогает увидеть, на каком родительском каталоге процесс теряет право прохода."},
+{q:"Если на файле есть право r, но у процесса нет x на родительском каталоге, сможет ли он прочитать файл по пути?",a:["Да, право r достаточно","Нет, до файла нельзя пройти по пути","Только если у файла ACL"],c:1,e:"Для доступа по пути нужны права прохода x на каждом каталоге."},
+{q:"Как удалить одну ACL-запись пользователя auditor?",a:["setfacl -x u:auditor file","setfacl -d u:auditor file","chmod -x auditor"],c:0,e:"setfacl -x удаляет указанную ACL-запись."},
+{q:"Как правильнее проверить чтение файла от имени appuser?",a:["sudo -u appuser cat /path/file","cat /path/file от root","chmod 777 /path/file"],c:0,e:"Проверка от имени пользователя сервиса показывает его фактический доступ."}
+];
+function renderAclQuiz(){let root=document.getElementById('aclQuiz');root.innerHTML=aclQuestions.map((q,i)=>`<div class="question"><b>${i+1}. ${q.q}</b>${q.a.map((a,j)=>`<label class="opt"><input type="radio" name="aq${i}" value="${j}"> ${a}</label>`).join('')}<div class="fb" id="afb${i}"></div></div>`).join('')}
+function gradeAcl(){let score=0,answered=0;aclQuestions.forEach((q,i)=>{let s=document.querySelector(`input[name=aq${i}]:checked`),f=document.getElementById('afb'+i);f.className='fb';if(s){answered++;let ok=+s.value===q.c;if(ok)score++;f.classList.add(ok?'ok':'no');f.textContent=(ok?'Верно. ':'Неверно. ')+q.e}else{f.classList.add('no');f.textContent='Ответ не выбран. '+q.e}});localStorage.setItem('linux06_score',score);let box=document.getElementById('aclQuizResult');box.style.display='block';box.innerHTML=`<b>Результат: ${score}/10</b><br>${score>=8?'Цель достигнута. Попробуй объяснить два самых сложных ответа своими словами.':'Повтори ошибочные темы и попробуй снова.'} Отвечено: ${answered}/10.`;updateProgress()}
+function refreshAclLab(){let n=document.querySelectorAll('.acl-done:checked').length;let count=document.getElementById('aclLabCount');if(count)count.textContent=n+'/7';let bar=document.getElementById('aclLabBar');if(bar)bar.style.width=(n/7*100)+'%';localStorage.setItem('linux06_lab',n);updateProgress()}
+function saveAcl(){let d={lab:[...document.querySelectorAll('.acl-done')].map(x=>x.checked),report:document.getElementById('aclReport').value,checks:['l5Theory','l5Practice','l5Speak','l6Theory','l6Practice','l6Speak'].map(id=>document.getElementById(id).checked)};localStorage.setItem('linux_acl_combined_data',JSON.stringify(d));document.getElementById('aclSaved').textContent='Сохранено в этом браузере.';refreshAclLab()}
+function downloadAclReport(){saveAcl();let text=document.getElementById('reportText').value+'\n\n'+document.getElementById('aclReport').value+'\n\nУрок 05 экзамен: '+(localStorage.getItem('linux05_score')??'не пройден')+'/10\nПрактика урока 05: '+document.querySelectorAll('.done:checked').length+'/7\nУрок 06 экзамен: '+(localStorage.getItem('linux06_score')??'не пройден')+'/10\nПрактика урока 06: '+document.querySelectorAll('.acl-done:checked').length+'/7\n';let blob=new Blob([text],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='linux_lessons_05_06_report.txt';a.click();URL.revokeObjectURL(a.href)}
+function loadAcl(){let d=JSON.parse(localStorage.getItem('linux_acl_combined_data')||'null');if(d){document.querySelectorAll('.acl-done').forEach((x,i)=>x.checked=!!d.lab?.[i]);document.getElementById('aclReport').value=d.report||'';['l5Theory','l5Practice','l5Speak','l6Theory','l6Practice','l6Speak'].forEach((id,i)=>document.getElementById(id).checked=!!d.checks?.[i])}document.querySelectorAll('.acl-done').forEach(x=>x.addEventListener('change',refreshAclLab));refreshAclLab()}
+
+renderAclQuiz();loadAcl();
+</script>
+</body></html>
