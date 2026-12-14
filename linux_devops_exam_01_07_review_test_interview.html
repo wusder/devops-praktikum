@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Linux / DevOps — полный экзамен и собеседование 01–07</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#172238;--line:#293852;--text:#e9efff;--muted:#a8b5cc;--blue:#79aaff;--green:#57d6a0;--red:#ff7f8e;--yellow:#f4c86a;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b2b4a 0,transparent 36%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{width:min(1060px,calc(100% - 32px));margin:0 auto;padding:34px 0 70px}.hero{padding:30px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#182847,#111a2c 65%);box-shadow:0 18px 55px #0005}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:800}.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:10px 0 14px}.hero p{color:var(--muted);max-width:780px;margin:0}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.chip{padding:7px 11px;border:1px solid #3a4b67;border-radius:999px;color:#dce7ff;background:#ffffff08;font-size:13px}
+.notice{margin:18px 0 24px;padding:15px 18px;border:1px solid #67562e;border-radius:14px;background:#3a2f171f;color:#f5e3b4}.notice strong{color:#ffe09a}
+.toolbar{position:sticky;top:8px;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:18px 0;background:#111a2dee;border:1px solid var(--line);border-radius:15px;backdrop-filter:blur(12px)}.progress{height:8px;background:#27344a;border-radius:99px;overflow:hidden;flex:1;min-width:120px}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6e9eff,#56d5a0);transition:width .2s}.small{font-size:13px;color:var(--muted)}
+button{border:1px solid #3b5273;background:#213453;color:var(--text);padding:10px 15px;border-radius:11px;font:inherit;font-weight:700;cursor:pointer;transition:.15s}button:hover{filter:brightness(1.15);transform:translateY(-1px)}button.primary{background:#315ea0;border-color:#5688d4}button.ghost{background:#172238}button.danger{background:#43232c;border-color:#81404c}
+.section{margin:26px 0 16px}.section h2{margin:0 0 5px;font-size:24px}.section p{margin:0;color:var(--muted)}.section-tag{display:inline-block;font-size:11px;color:#c5d6f7;border:1px solid #405371;border-radius:7px;padding:3px 7px;margin-bottom:8px;letter-spacing:.08em;text-transform:uppercase}
+.qcard{margin:13px 0;padding:19px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,#141f34,#111827)}.qhead{display:flex;gap:12px;align-items:flex-start}.num{flex:0 0 32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#263c60;color:#dce9ff;font-weight:800}.qtitle{font-weight:750;margin:2px 0 12px}.choices{display:grid;gap:8px}.choice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #2e405d;border-radius:11px;background:#ffffff04;cursor:pointer}.choice:hover{border-color:#6484b2;background:#ffffff08}.choice input{margin:4px 0 0;accent-color:#79aaff;flex:0 0 auto}.choice span{color:#d9e3f7}.feedback{display:none;margin:13px 0 0;padding:12px 14px;border-radius:11px;background:#ffffff08;border-left:3px solid var(--blue);color:#dce7f8}.feedback.correct{border-color:var(--green)}.feedback.wrong{border-color:var(--red)}.feedback strong{display:block;margin-bottom:4px}.qcard.is-correct{border-color:#387e69}.qcard.is-wrong{border-color:#82414b}
+.orals{display:grid;gap:12px}.oral{padding:17px;border:1px solid var(--line);border-radius:15px;background:#121b2c}.oral h3{margin:0 0 10px;font-size:16px}.followup{margin:0 0 12px;padding:10px 12px;border-left:3px solid #d5ab58;background:#312a1d66;border-radius:8px;color:#e8d9b8;font-size:14px}.oral textarea{width:100%;min-height:110px;resize:vertical;border-radius:10px;border:1px solid #354763;background:#0d1525;color:var(--text);padding:11px;font:inherit}.model{margin-top:10px}.model summary{color:#9fc1ff;cursor:pointer;font-weight:700}.model .answer{padding:10px 0 0;color:#c5d1e5}.selfcheck{display:flex;gap:10px;align-items:flex-start;margin-top:11px;color:var(--muted);font-size:14px}.selfcheck input{accent-color:var(--green);margin-top:4px}
+.result{display:none;margin:26px 0;padding:22px;border:1px solid #456b63;border-radius:19px;background:linear-gradient(140deg,#16352f,#142438)}.result h2{margin:0 0 7px}.score{font-size:38px;font-weight:850;letter-spacing:-.03em}.result p{margin:6px 0;color:#c5d9d4}.mistakes{color:#ffe1a0!important}.foot{margin-top:35px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}.kbd{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#202e45;border:1px solid #3a4c67;border-radius:6px;padding:1px 5px;color:#e4edff}
+@media(max-width:600px){.wrap{width:min(100% - 20px,1060px);padding-top:12px}.hero{padding:21px}.qcard{padding:14px}.toolbar{top:4px}.toolbar button{padding:8px 10px;font-size:13px}}
+
+.reviewIntro{margin:28px 0 34px}.reviewGuide{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0 18px}.reviewGuide>div{padding:14px;border:1px solid var(--line);border-radius:13px;background:#121d30}.reviewGuide b,.reviewGuide span{display:block}.reviewGuide b{color:#dce8ff;margin-bottom:5px}.reviewGuide span{font-size:13px;color:var(--muted);line-height:1.45}.reviewGrid{display:grid;gap:11px}.reviewCard{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#141f34,#111827);overflow:hidden}.reviewCard summary{display:flex;align-items:center;gap:13px;padding:15px 17px;cursor:pointer;list-style:none}.reviewCard summary::-webkit-details-marker{display:none}.reviewCard summary:after{content:'＋';margin-left:auto;color:#9ebcf0;font-size:20px}.reviewCard[open] summary:after{content:'−'}.reviewCard summary>span:nth-child(2){min-width:0}.reviewCard summary b,.reviewCard summary small{display:block}.reviewCard summary b{font-size:16px}.reviewCard summary small{color:var(--muted);font-size:13px;margin-top:3px}.reviewNum{flex:0 0 36px;height:36px;border-radius:11px;background:#263c60;color:#dce9ff;display:grid;place-items:center;font-weight:850}.reviewBody{padding:0 19px 18px 66px;color:#d4deef}.reviewBody p{margin:10px 0}.reviewBody ul{padding-left:20px}.reviewBody li{margin:6px 0}.reviewBody code{color:#d5e5ff;background:#202e45;border:1px solid #354763;padding:1px 5px;border-radius:5px;font-size:.92em}.miniDiagram{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:15px 0;padding:13px;background:#0d1627;border:1px solid #293b56;border-radius:12px}.miniDiagram span{padding:7px 10px;border:1px solid #3a5273;border-radius:9px;background:#182944;font-size:13px;text-align:center}.miniDiagram i{color:#8eaddf;font-style:normal}.remember{margin:13px 0 3px;padding:11px 13px;border-left:3px solid #d5ab58;background:#312a1d66;border-radius:8px;color:#eadbb8}.remember b{color:#ffdfa0}.fdGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0}.fdGrid>div{padding:11px;border:1px solid #354763;border-radius:10px;background:#0e192c}.fdGrid b,.fdGrid span{display:block}.fdGrid span{font-size:13px;color:var(--muted);margin-top:3px}.stateRows{display:grid;gap:7px;margin:12px 0}.stateRows>div{display:grid;grid-template-columns:minmax(160px,.65fr) 1.35fr;gap:12px;padding:9px 11px;background:#0e192c;border:1px solid #2d405d;border-radius:9px}.stateRows b{color:#cfe0ff}.stateRows span{color:#c4d0e3}.reviewFinish{margin-top:17px;padding:17px;border-radius:15px;background:#16332d80;border:1px solid #3e7568}.reviewFinish b{color:#8de1c0}.reviewFinish p{margin:5px 0 0;color:#d2e7df}
+@media(max-width:720px){.reviewGuide{grid-template-columns:1fr}.reviewBody{padding:0 14px 15px}.fdGrid{grid-template-columns:1fr}.stateRows>div{grid-template-columns:1fr;gap:4px}.reviewCard summary{padding:13px}.reviewCard summary b{font-size:15px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Linux · DevOps · контроль знаний</div>
+  <h1>Полный экзамен<br>и собеседование · 01–07</h1>
+  <p>Полный теоретический экзамен по Linux 01–07. Порядок строгий: сначала повтори материал в конспекте, затем пройди тесты, после этого ответь на вопросы технического собеседования. К тестам приложены правильные ответы с объяснениями, к каждому устному вопросу — пример сильного ответа и дополнительный вопрос интервьюера. Практики и запуска команд нет.</p>
+  <div class="stats"><span class="chip">8 вопросов — разогрев и повторение 01–04</span><span class="chip">26 вопросов — основной экзамен</span><span class="chip">21 открытый вопрос — собеседование</span><span class="chip">Порядок: повторение → тест → собеседование</span></div>
+</header>
+<div class="notice"><strong>Важно про оценку.</strong> Теория уроков 01–04 у тебя уже была зачтена — пересдавать её заново не нужно. Конспект ниже нужен для общего повторения и восстановления связей между темами. Затем идут тесты; правильный ответ и объяснение откроются после нажатия «Проверить экзамен». В конце — собеседование с дополнительными вопросами и скрытыми образцами сильных ответов. Устную часть я проверю отдельно по твоим ответам.</div>
+
+<section class="reviewIntro" id="review">
+  <div class="section"><span class="section-tag">Этап 1 · сначала повторение</span><h2>Повтори материал перед экзаменом</h2><p>Это не практическая работа. Спокойно прочитай определения и разберись в причинно-следственных связях. Примеры команд приведены только для понимания синтаксиса — запускать их не нужно.</p></div>
+  <div class="reviewGuide">
+    <div><b>Как проходить</b><span>Читай сверху вниз. После каждой темы попробуй своими словами объяснить, что это такое и почему работает именно так.</span></div>
+    <div><b>Что особенно важно</b><span>Не путай похожие понятия: программа и процесс, stdout и stderr, записанные и эффективные ACL-права, SIGTERM и SIGKILL.</span></div>
+    <div><b>Когда переходить дальше</b><span>Когда можешь закрыть конспект и объяснить основные идеи без механического заучивания.</span></div>
+  </div>
+
+  <div class="reviewGrid">
+    <details class="reviewCard" open>
+      <summary><span class="reviewNum">01</span><span><b>Linux, ядро, оболочка и команды</b><small>Фундамент Linux и работа в командной строке</small></span></summary>
+      <div class="reviewBody">
+        <p><b>Linux kernel (ядро)</b> — центральная часть операционной системы, которая управляет процессами, памятью, устройствами, файловыми системами и предоставляет программам системные вызовы.</p>
+        <p><b>Shell (оболочка)</b> — программа, которая принимает команды пользователя или скрипта, разбирает их и запускает нужные программы. Bash — одна из оболочек.</p>
+        <p><b>Терминал</b> — интерфейс, через который пользователь взаимодействует с оболочкой. Терминал сам по себе не является ядром и не выполняет роль Bash.</p>
+        <div class="miniDiagram"><span>Пользователь</span><i>↓</i><span>Терминал</span><i>↓</i><span>Shell / Bash</span><i>↓</i><span>Программы и системные вызовы</span><i>↓</i><span>Ядро Linux</span></div>
+        <p><b>Команда</b> обычно состоит из имени программы, опций и аргументов. Например, в записи <code>ls -l /var/log</code> имя программы — <code>ls</code>, опция — <code>-l</code>, аргумент — путь <code>/var/log</code>. Опция изменяет режим работы программы, аргумент указывает, к чему применить действие или с какими данными работать. Конкретный смысл флагов зависит от самой утилиты.</p>
+        <p><b>Справка:</b> <code>man command</code> открывает руководство по программе; <code>command --help</code> часто показывает краткую справку. Это чтение документации, а не изменение системы.</p>
+        <div class="remember"><b>Запомни:</b> ядро управляет ресурсами; shell интерпретирует команды; терминал предоставляет текстовый интерфейс. Это три разные роли.</div>
+      </div>
+    </details>
+
+    <details class="reviewCard">
+      <summary><span class="reviewNum">02</span><span><b>Файловая система и пути</b><small>Корень, домашний каталог, абсолютный и относительный путь</small></span></summary>
+      <div class="reviewBody">
+        <p>В Linux единая иерархия файловой системы начинается с корневого каталога <code>/</code>. В отличие от модели с буквами дисков, разные устройства и разделы могут быть подключены в эту общую структуру.</p>
+        <ul>
+          <li><code>/</code> — корень всей файловой иерархии.</li>
+          <li><code>~</code> — сокращение для домашнего каталога текущего пользователя.</li>
+          <li><code>.</code> — текущий каталог.</li>
+          <li><code>..</code> — родительский каталог.</li>
+        </ul>
+        <p><b>Абсолютный путь</b> начинается с <code>/</code> и описывает расположение от корня, например <code>/var/log/app.log</code>. <b>Относительный путь</b> отсчитывается от текущего рабочего каталога, например <code>../logs/app.log</code>.</p>
+        <p><code>pwd</code> показывает текущий рабочий каталог; <code>ls</code> выводит содержимое каталога; <code>ls -a</code> включает скрытые записи, чьи имена начинаются с точки; <code>cd</code> меняет текущий каталог.</p>
+        <div class="remember"><b>Ловушка:</b> скрытый файл в Linux обычно не имеет специального атрибута скрытости — его имя просто начинается с точки. Опция <code>-a</code> показывает такие записи, но ничего не меняет.</div>
+      </div>
+    </details>
+
+    <details class="reviewCard">
+      <summary><span class="reviewNum">03</span><span><b>Пользователи, группы и обычные права доступа</b><small>UID, GID, owner / group / others, rwx</small></span></summary>
+      <div class="reviewBody">
+        <p><b>UID</b> — числовой идентификатор пользователя; <b>GID</b> — числовой идентификатор группы. Ядро использует идентификаторы и credentials процесса при проверке доступа к объектам.</p>
+        <p>В традиционной модели прав есть три класса: <b>owner</b> (владелец объекта), <b>group</b> (группа-владелец) и <b>others</b> (все остальные). Для каждого класса задаются права чтения <code>r</code>, записи <code>w</code> и выполнения/поиска <code>x</code>.</p>
+        <ul>
+          <li><b>Обычный файл:</b> <code>r</code> — читать содержимое; <code>w</code> — изменять содержимое; <code>x</code> — запускать файл как программу, если это поддерживается форматом и условиями.</li>
+          <li><b>Каталог:</b> <code>r</code> — читать список имён; <code>w</code> — изменять записи каталога; <code>x</code> — проходить через каталог и искать объекты по известным именам.</li>
+        </ul>
+        <p><code>chmod</code> меняет права доступа; <code>chown</code> меняет владельца и/или группу. В числовой форме <code>r=4</code>, <code>w=2</code>, <code>x=1</code>; значения складываются внутри каждой тройки: <code>7=rwx</code>, <code>6=rw-</code>, <code>5=r-x</code>, <code>4=r--</code>.</p>
+        <p>Например, <code>chmod 640 file</code>: владелец получает <code>rw-</code>, группа — <code>r--</code>, остальные — <code>---</code>. Три цифры всегда идут в порядке owner, group, others.</p>
+        <div class="remember"><b>Ловушка:</b> право <code>x</code> на каталоге не означает «запуск каталога». Оно разрешает проход/поиск по именам. Для чтения списка имён обычно нужно <code>r</code>, а для создания или удаления записей каталога обычно требуются <code>w</code> и <code>x</code>.</div>
+      </div>
+    </details>
+
+    <details class="reviewCard">
+      <summary><span class="reviewNum">04</span><span><b>Umask и ACL</b><small>Права новых объектов и расширенная модель доступа</small></span></summary>
+      <div class="reviewBody">
+        <p><b>umask</b> — маска, биты которой исключаются из прав, запрошенных приложением при создании нового файла или каталога. Типичные базовые режимы — <code>0666</code> для обычного файла и <code>0777</code> для каталога, но приложение может запросить другой режим. Например, при umask <code>022</code> типичным результатом будут <code>0644</code> для файла и <code>0755</code> для каталога.</p>
+        <p>Umask только ограничивает запрошенные права, а не добавляет новые. Она применяется при создании объекта и сама по себе не переписывает права уже существующих файлов.</p>
+        <p><b>ACL (Access Control List)</b> — список контроля доступа, который позволяет задавать права дополнительным именованным пользователям и группам, помимо стандартных owner/group/others.</p>
+        <p><b>ACL mask</b> — маска ACL, ограничивающая эффективные права именованных пользователей, именованных групп и группы-владельца (запись <code>ACL_GROUP_OBJ</code>). Она не ограничивает права владельца файла (запись <code>ACL_USER_OBJ</code>) и запись <code>others</code>.</p>
+        <p>Поэтому в ACL-записи может быть указано <code>rwx</code>, но если mask равна <code>r-x</code>, эффективными будут только <code>r-x</code>. Важно различать <b>записанные права</b> и <b>эффективные права</b>.</p>
+        <div class="remember"><b>Ловушка:</b> ACL mask — не то же самое, что umask. Umask влияет на права при создании новых объектов; ACL mask ограничивает эффективные права определённых записей уже применяемого ACL.</div>
+      </div>
+    </details>
+
+    <details class="reviewCard">
+      <summary><span class="reviewNum">05</span><span><b>Bash: переменные, аргументы и кавычки</b><small>$0, $1, $#, $@, $*, $?, shift</small></span></summary>
+      <div class="reviewBody">
+        <p><b>Позиционные параметры</b> — значения, переданные скрипту или функции: <code>$1</code> — первый аргумент, <code>$2</code> — второй и так далее; <code>$0</code> обычно содержит имя или способ вызова скрипта; <code>$#</code> — количество позиционных параметров.</p>
+        <ul>
+          <li><code>"$@"</code> — каждый аргумент остаётся отдельным словом и сохраняет пробелы внутри себя. Обычно это правильный способ передать все аргументы дальше.</li>
+          <li><code>"$*"</code> — все параметры объединяются в одно слово с разделителем из первого символа <code>IFS</code>.</li>
+          <li><code>$@</code> без кавычек может подвергнуться разбиению слов и раскрытию шаблонов имён файлов.</li>
+          <li><code>$?</code> — код завершения последней выполненной foreground-команды или pipeline в контексте shell. Обычно <code>0</code> означает успех, ненулевое значение — неуспех или особый исход.</li>
+          <li><code>shift</code> сдвигает позиционные параметры влево: старый <code>$2</code> становится новым <code>$1</code>, а <code>$#</code> уменьшается.</li>
+        </ul>
+        <p><b>Кавычки:</b> одинарные кавычки сохраняют содержимое буквально и подавляют подстановки. Двойные кавычки позволяют подстановку переменных и команд, но защищают результат от обычного разбиения слов и раскрытия шаблонов имён файлов.</p>
+        <div class="remember"><b>Ловушки:</b> <code>"$@"</code> и <code>"$*"</code> — не одно и то же. Также <code>$?</code> нужно проверять сразу: следующая выполненная команда изменит его значение.</div>
+      </div>
+    </details>
+
+    <details class="reviewCard">
+      <summary><span class="reviewNum">06</span><span><b>Потоки ввода-вывода, перенаправления и конвейеры</b><small>stdin, stdout, stderr, FD 0/1/2, порядок операций</small></span></summary>
+      <div class="reviewBody">
+        <p>Стандартные потоки процесса представлены файловыми дескрипторами:</p>
+        <div class="fdGrid"><div><b>0 · stdin</b><span>Стандартный ввод</span></div><div><b>1 · stdout</b><span>Обычный вывод</span></div><div><b>2 · stderr</b><span>Диагностический вывод</span></div></div>
+        <p><code>&gt; file</code> перенаправляет stdout в файл: файл создаётся, если его нет, а существующее содержимое обычно обнуляется. <code>&gt;&gt; file</code> добавляет вывод в конец. <code>2&gt; file</code> перенаправляет stderr. <code>2&gt;/dev/null</code> направляет stderr в устройство, которое отбрасывает записанные данные; stdout остаётся нетронутым.</p>
+        <p><b>Перенаправления обрабатываются слева направо.</b> В конструкции <code>command &gt;out.txt 2&gt;&amp;1</code> сначала stdout отправляется в файл, затем stderr дублирует текущее направление stdout — в результате оба потока идут в файл. В записи <code>command 2&gt;&amp;1 &gt;out.txt</code> stderr сначала копирует исходное направление stdout, поэтому обычно остаётся в терминале, а stdout уходит в файл.</p>
+        <p><b>Конвейер <code>|</code></b> соединяет stdout одной команды со stdin следующей через канал (pipe). Обычный <code>|</code> сам по себе не передаёт stderr левой команды. В Bash <code>|&amp;</code> передаёт stdout и stderr в следующий элемент конвейера.</p>
+        <div class="remember"><b>Ловушка:</b> <code>&gt;</code> не означает «перенаправить всё». По умолчанию это FD 1, то есть stdout. stderr — отдельный поток FD 2.</div>
+      </div>
+    </details>
+
+    <details class="reviewCard">
+      <summary><span class="reviewNum">07</span><span><b>Процессы, потоки и жизненный цикл</b><small>Программа vs процесс, PID/PPID, fork/exec, /proc</small></span></summary>
+      <div class="reviewBody">
+        <p><b>Программа</b> — пассивный набор инструкций, например исполняемый файл. <b>Процесс</b> — экземпляр выполнения программы с собственным состоянием и ресурсами: PID, виртуальным адресным пространством, контекстом выполнения, открытыми файловыми дескрипторами и другими атрибутами.</p>
+        <p><b>PID</b> — идентификатор процесса; <b>PPID</b> — идентификатор родительского процесса. PID обычно сохраняется в течение жизни процесса, но после его завершения может быть использован повторно.</p>
+        <p><b>fork()</b> создаёт дочерний процесс. Для памяти обычно применяется <i>copy-on-write</i>: страницы физически разделяются до момента записи, когда копирование становится необходимым. <b>execve()</b> заменяет образ текущего процесса новой программой; при успешном вызове PID обычно остаётся прежним.</p>
+        <p><b>Поток (thread)</b> — единица выполнения внутри процесса. Потоки одного процесса обычно разделяют адресное пространство и многие ресурсы, например файловые дескрипторы, но каждый имеет собственные регистры, стек и состояние выполнения.</p>
+        <p><b>/proc</b> — виртуальная файловая система, предоставляющая сведения о процессах и состоянии ядра. Каталоги вида <code>/proc/PID</code> содержат информацию о соответствующем процессе. Содержимое <code>/proc</code> — не обычные постоянные файлы на диске.</p>
+        <div class="remember"><b>Ловушка:</b> <code>execve()</code> не создаёт ещё один процесс, а заменяет программу внутри существующего процесса. Обычно именно сочетание fork → exec позволяет оболочке запустить внешнюю программу.</div>
+      </div>
+    </details>
+
+    <details class="reviewCard">
+      <summary><span class="reviewNum">08</span><span><b>Состояния процессов и сигналы</b><small>R/S/D/T/Z, SIGTERM, SIGKILL, SIGSTOP, SIGCONT</small></span></summary>
+      <div class="reviewBody">
+        <div class="stateRows">
+          <div><b>R · Running / Runnable</b><span>Выполняется на CPU или готов к выполнению и ожидает планирования.</span></div>
+          <div><b>S · Interruptible sleep</b><span>Прерываемое ожидание; процесс может быть разбужен событием или сигналом.</span></div>
+          <div><b>D · Uninterruptible sleep</b><span>Непрерываемое ожидание в ядре, часто связанное с I/O. Это не обязательно означает зависание.</span></div>
+          <div><b>T · Stopped / Traced</b><span>Процесс остановлен или находится под трассировкой.</span></div>
+          <div><b>Z · Zombie</b><span>Процесс завершился, но родитель ещё не забрал его статус завершения. Код процесса уже не исполняется.</span></div>
+        </div>
+        <p><b>Сигнал</b> — механизм уведомления процесса о событии или запросе выполнить определённое действие.</p>
+        <ul>
+          <li><code>SIGTERM</code> — запрос на завершение. Процесс может обработать сигнал и выполнить корректную очистку.</li>
+          <li><code>SIGKILL</code> — принудительное завершение; его нельзя перехватить, заблокировать или проигнорировать.</li>
+          <li><code>SIGSTOP</code> — безусловно останавливает процесс, нельзя перехватить или проигнорировать.</li>
+          <li><code>SIGCONT</code> — возобновляет выполнение остановленного процесса.</li>
+          <li><code>SIGHUP</code> исторически связан с потерей терминала; многие программы используют его как сигнал перечитать конфигурацию, но это зависит от реализации программы.</li>
+        </ul>
+        <p><b>Зомби:</b> завершившийся дочерний процесс остаётся в таблице процессов, пока родитель не заберёт код/статус завершения с помощью <code>wait()</code> или <code>waitpid()</code>. Отправлять ему SIGKILL бессмысленно: процесс уже завершён.</p>
+        <div class="remember"><b>Правило диагностики:</b> при штатной остановке обычно сначала запрашивают завершение через SIGTERM, дают процессу время, и лишь при необходимости используют SIGKILL. Не путай «процесс ждёт» с «процесс сломан».</div>
+      </div>
+    </details>
+  </div>
+  <div class="reviewFinish"><b>Контроль перед тестом</b><p>Попробуй без подсказки ответить на четыре вопроса: чем программа отличается от процесса; чем stdout отличается от stderr; как ACL mask влияет на эффективные права; чем SIGTERM отличается от SIGKILL. Если можешь объяснить каждый ответ и привести причину — переходи к тесту.</p></div>
+</section>
+
+<div class="toolbar">
+  <span class="small" id="progressText">Отвечено: 0 / 34</span><div class="progress"><i id="progressBar"></i></div>
+  <button class="primary" id="checkBtn">Проверить экзамен</button><button class="ghost" id="saveBtn">Сохранить ответы</button>
+</div>
+
+<section class="section"><span class="section-tag">Этап 2 · короткая проверка повторения</span><h2>Контроль памяти: основы Linux (уроки 01–04)</h2><p>Короткий тест после конспекта. Это не повторная сдача уже зачтённой теории и он не снижает основной балл.</p></section>
+<div id="warmup"></div>
+
+<section class="section"><span class="section-tag">Этап 3 · основной экзамен</span><h2>Bash, аргументы и потоки ввода-вывода</h2><p>Проверяем, понимаешь ли ты не только обозначения, но и поведение оболочки.</p></section>
+<div id="bash"></div>
+
+<section class="section"><span class="section-tag">Этап 3 · основной экзамен</span><h2>Права доступа и ACL</h2><p>Особое внимание — эффективным правам и тому, почему наличие права в записи ACL ещё не всегда означает, что оно действует.</p></section>
+<div id="acl"></div>
+
+<section class="section"><span class="section-tag">Этап 3 · основной экзамен</span><h2>Процессы, потоки и сигналы</h2><p>Главный блок урока 07: жизненный цикл процесса, состояния, fork/exec, сигналы и диагностика.</p></section>
+<div id="process"></div>
+
+<section class="section"><span class="section-tag">Этап 4 · устная часть</span><h2>Техническое собеседование: 21 открытый вопрос</h2><p>Это не тест с вариантами. Представь, что напротив тебя интервьюер: дай развёрнутый, но понятный ответ. У каждого вопроса есть дополнительное уточнение и скрытый образец сильного ответа — открой его после своей попытки и сравни, что упустил.</p></section>
+<div class="orals" id="oral"></div>
+
+<div class="result" id="result" aria-live="polite">
+  <h2>Результат основного экзамена</h2><div class="score" id="score">—</div><p id="grade"></p><p id="warmScore"></p><p class="mistakes" id="weak"></p>
+  <p>Этот результат оценивает тестовую часть. Устную часть нужно проверить отдельно — по тексту твоих объяснений.</p>
+</div>
+<div class="toolbar">
+  <span class="small">После проверки появятся правильные ответы и объяснения тестовой части. Собеседование проверяется отдельно по твоим письменным ответам.</span><div style="flex:1"></div><button class="primary" id="checkBtn2">Проверить экзамен</button><button class="danger" id="resetBtn">Сбросить ответы</button>
+</div>
+<footer class="foot">Экзамен автономный: работает без интернета. Тестовые и письменные ответы сохраняются в локальном хранилище этого браузера по кнопке «Сохранить ответы». Сначала прочитай повторение. Затем ответь на тест и нажми «Проверить экзамен», чтобы увидеть правильные варианты с объяснениями. В устной части сначала напиши собственный ответ и только потом раскрывай образец.</footer>
+</div>
+<script>
+const groups={
+ warmup:{host:'warmup',items:[
+  {q:'Какая команда показывает текущий рабочий каталог оболочки?',o:['whoami','pwd','ls','cd'],a:1,e:'`pwd` выводит путь текущего рабочего каталога. `whoami` показывает имя текущего пользователя, `ls` — содержимое каталога, `cd` меняет каталог.'},
+  {q:'Какой путь является абсолютным?',o:['../logs/app.log','./app.log','/var/log/app.log','logs/app.log'],a:2,e:'Абсолютный путь начинается от корня файловой системы — символа `/`. Остальные варианты задаются относительно текущего каталога.'},
+  {q:'Что обозначает компонент пути `..`?',o:['Текущий каталог','Родительский каталог','Корневой каталог','Домашний каталог'],a:1,e:'`.` — текущий каталог, `..` — родительский. Корень обозначается `/`, домашний каталог обычно доступен через `~`.'},
+  {q:'Что делает `ls -a`?',o:['Показывает только каталоги','Показывает скрытые записи тоже','Удаляет скрытые файлы','Показывает владельца и группу'],a:1,e:'Опция `-a` включает записи, имена которых начинаются с точки. Это не удаление и не просмотр владельцев.'},
+  {q:'Для чего обычно используют `man chmod`?',o:['Изменить права файла','Открыть справочную страницу chmod','Показать процессы с именем chmod','Установить chmod'],a:1,e:'`man` открывает руководство. Команда справки не изменяет систему; она показывает документацию по указанной теме.'},
+  {q:'Чем `>> file` отличается от `> file`?',o:['Ничем','`>>` добавляет в конец, `>` перезаписывает/создаёт файл','`>` добавляет, `>>` удаляет содержимое','`>>` работает только с ошибками'],a:1,e:'`>` открывает файл на запись с усечением существующего содержимого. `>>` открывает его в режиме добавления в конец.'},
+  {q:'Какие номера файловых дескрипторов стандартно соответствуют stdin, stdout и stderr?',o:['1, 2, 0','0, 1, 2','2, 0, 1','0, 2, 1'],a:1,e:'Стандартные потоки: 0 — stdin (ввод), 1 — stdout (обычный вывод), 2 — stderr (сообщения об ошибках).'},
+  {q:'Что по умолчанию передаёт оператор `|` из левой команды в правую?',o:['stdout левой команды в stdin правой','stderr левой команды в stdin правой','Все три потока','Только код завершения'],a:0,e:'Обычный конвейер соединяет стандартный вывод левой команды со стандартным вводом правой. stderr сам по себе в конвейер не попадает.'}
+ ]},
+ bash:{host:'bash',items:[
+  {q:'Что делает `"$@"` внутри Bash-скрипта?',o:['Объединяет все аргументы в одну строку','Разворачивает каждый позиционный аргумент в отдельный элемент, сохраняя пробелы внутри аргументов','Показывает только первый аргумент','Показывает число аргументов'],a:1,e:'Кавычки вокруг `$@` сохраняют границы аргументов: каждый исходный аргумент становится отдельным словом, даже если внутри него есть пробелы. Это предпочтительный способ передать все аргументы дальше.'},
+  {q:'В чём ключевая разница между `"$@"` и `"$*"`?',o:['Разницы нет','`"$@"` сохраняет аргументы отдельно; `"$*"` объединяет их в одно слово с разделителем из первого символа IFS','`"$*"` сохраняет аргументы отдельно; `"$@"` объединяет','Оба удаляют пробелы'],a:1,e:'При двойных кавычках `"$@"` даёт отдельное слово на каждый позиционный параметр. `"$*"` даёт одно слово, соединяя параметры первым символом `IFS` (обычно пробелом). Без кавычек поведение дополнительно осложняется разбиением слов и pathname expansion.'},
+  {q:'Что хранит `$#`?',o:['Код завершения последней команды','PID текущего процесса','Количество позиционных параметров','Имя скрипта'],a:2,e:'`$#` — количество позиционных параметров, переданных скрипту или функции. Имя скрипта обычно находится в `$0`.'},
+  {q:'Что показывает `$?`?',o:['Код завершения последней выполненной команды','Число аргументов','PID родителя','Текущий каталог'],a:0,e:'`$?` содержит статус завершения последней выполненной foreground-команды/конвейера в соответствующем контексте. Значение нужно сохранить сразу: следующая команда изменит `$?`.'},
+  {q:'Как Bash обрабатывает `$name` внутри одинарных кавычек?',o:['Подставляет значение переменной','Оставляет текст буквально, без подстановки переменной','Удаляет переменную','Вызывает команду с таким именем'],a:1,e:'Одинарные кавычки подавляют подстановки: `\'$name\'` — буквальный текст. В двойных кавычках `"$name"` значение переменной подставляется, но разбиение слов и globbing подавляются.'},
+  {q:'Что произойдёт при `command >out.txt 2>&1`?',o:['stdout и stderr попадут в out.txt','Только stderr попадёт в out.txt','stdout попадёт в файл, stderr останется в терминале','Оба потока будут отброшены'],a:0,e:'Сначала stdout (FD 1) перенаправляется в файл, затем FD 2 дублирует текущее направление FD 1. В результате оба потока идут в файл.'},
+  {q:'Почему `command 2>&1 >out.txt` работает иначе, чем `command >out.txt 2>&1`?',o:['Порядок перенаправлений не имеет значения','Сначала stderr дублирует исходный stdout, затем stdout уходит в файл; stderr обычно остаётся на прежнем stdout','Вторая запись всегда вызывает ошибку','Первая команда скрывает только stdout'],a:1,e:'Перенаправления обрабатываются слева направо. В `2>&1` stderr получает копию того, куда stdout направлен именно в этот момент. Поэтому во втором варианте stderr не перенаправляется вслед за stdout.'},
+  {q:'Что делает `2>/dev/null`?',o:['Скрывает stdout','Перенаправляет stderr в специальное устройство, отбрасывающее данные','Останавливает процесс','Удаляет файл ошибок'],a:1,e:'FD 2 — stderr. `/dev/null` принимает записанные данные и отбрасывает их. stdout при этом остаётся без изменений.'}
+ ]},
+ acl:{host:'acl',items:[
+  {q:'Какие права означают числовые значения `r=4`, `w=2`, `x=1`?',o:['Числа — это PID прав','Это веса прав, складываемые внутри каждой тройки пользователя/группы/остальных','4 — чтение каталога, 2 — запуск файла, 1 — удаление','Это права только root'],a:1,e:'В каждой тройке права складываются: например, `rwx` = 4+2+1 = 7; `rw-` = 6; `r--` = 4. Три цифры chmod относятся к владельцу, группе и остальным.'},
+  {q:'Какие права задаёт `chmod 640 file`?',o:['Владелец rw-, группа r--, остальные ---','Владелец rwx, группа r--, остальные ---','Владелец r--, группа rw-, остальные ---','Все имеют чтение'],a:0,e:'6 = 4+2 = rw-, 4 = r--, 0 = ---. Порядок цифр: владелец, группа-владелец, остальные.'},
+  {q:'Что означает право `x` на каталоге?',o:['Разрешает изменять содержимое любого файла','Разрешает проходить/искать объект по имени внутри каталога при наличии нужных прав на пути','Разрешает читать содержимое файлов','Разрешает менять владельца каталога'],a:1,e:'Для каталога `x` означает search/traverse: можно проходить через каталог и обращаться к известным именам внутри при соблюдении прав на компоненты пути. Для списка имён обычно нужно `r`; для создания/удаления записей в каталоге обычно нужны `w` и `x`.'},
+  {q:'Что делает `chown`?',o:['Меняет владельца и/или группу файла','Меняет только права rwx','Показывает процессы владельца','Создаёт ACL автоматически'],a:0,e:'`chown` меняет владельца и при соответствующем синтаксисе группу. `chmod` меняет обычные биты режима доступа, а `setfacl` управляет ACL.'},
+  {q:'Что делает umask?',o:['Добавляет права к каждому новому файлу','Маскирует/убирает определённые биты из прав, запрашиваемых при создании новых объектов','Меняет владельца существующих файлов','Отключает ACL'],a:1,e:'Программа при создании передаёт режим, а umask исключает из него определённые биты. Для обычного файла базовый режим обычно 666, для каталога — 777; фактический результат зависит от umask и логики самой программы.'},
+  {q:'Как точнее всего описать ACL mask?',o:['Маска, которая полностью заменяет владельца файла','Верхняя граница эффективных прав для именованных пользователей, именованных групп и группы-владельца в ACL','Список пользователей, которым запрещён вход','То же самое, что umask'],a:1,e:'ACL mask ограничивает эффективные права записей именованных пользователей, именованных групп и записи группы-владельца (ACL_GROUP_OBJ). Она не ограничивает права владельца (ACL_USER_OBJ) и записи others. Поэтому в ACL может быть записано `rwx`, но эффективные права окажутся `r-x`, если mask = `r-x`.'}
+ ]},
+ process:{host:'process',items:[
+  {q:'Что точнее всего отличает программу от процесса?',o:['Программа — выполняемый файл/код, процесс — экземпляр выполнения с состоянием и выделенными ресурсами','Программа всегда имеет PID, процесс не имеет','Это полные синонимы','Процесс — это только строка команды в терминале'],a:0,e:'Программа — пассивный набор инструкций, например исполняемый файл. Процесс — выполняющийся экземпляр: у него есть PID, адресное пространство, контекст выполнения, открытые файловые дескрипторы и другие ресурсы.'},
+  {q:'Что обозначают PID и PPID?',o:['PID — группа, PPID — пользователь','PID — идентификатор процесса, PPID — идентификатор его родительского процесса','PID — поток, PPID — сигнал','Оба обозначают код выхода'],a:1,e:'PID идентифицирует процесс в пространстве PID. PPID указывает на родительский процесс, который его создал (с учётом возможного переподчинения процесса).' },
+  {q:'Что означает состояние `R` в поле STAT?',o:['Процесс обязательно прямо сейчас выполняется на CPU','Процесс выполняется или готов к выполнению и находится в очереди выполнения','Процесс завершён, но не убран родителем','Процесс спит без возможности пробуждения'],a:1,e:'R означает running/runnable: процесс либо исполняется на CPU, либо готов и ждёт планирования. Поэтому R не гарантирует, что прямо в эту секунду он использует CPU.'},
+  {q:'Что обычно означает состояние `S`?',o:['Прерываемый сон — ожидание события, которое может разбудить процесс','Необратимое завершение','Остановку сигналом SIGSTOP','Зомби-состояние'],a:0,e:'S — interruptible sleep. Процесс ожидает событие (например, ввод, таймер или данные) и обычно может быть разбужен подходящим событием или сигналом.'},
+  {q:'Что обычно означает состояние `D`?',o:['Процесс уничтожен','Непрерываемый сон, часто ожидание завершения операции ввода-вывода в ядре','Процесс приостановлен пользователем','Процесс потребляет 100% CPU'],a:1,e:'D — uninterruptible sleep. Часто связан с ожиданием I/O или другим ожиданием в ядре. SIGKILL не завершает задачу мгновенно, пока она находится в таком непрерываемом ожидании; после выхода из него сигнал может быть обработан.'},
+  {q:'Что такое zombie-процесс (`Z`)?',o:['Процесс, который бесконечно использует CPU','Уже завершившийся процесс, чей статус завершения ещё не забрал родитель через wait-подобный вызов','Процесс, остановленный SIGSTOP','Поток без PID'],a:1,e:'Зомби уже завершил выполнение и не исполняет код. В таблице процессов остаётся минимальная запись с кодом завершения и учётными данными, пока родитель не выполнит wait()/waitpid() или пока процесс не будет переподчинён и собран другим родителем.'},
+  {q:'Что обычно происходит при `fork()`?',o:['Текущий процесс заменяет себя новой программой','Создаётся дочерний процесс; родитель и ребёнок продолжают выполнение с разными возвращаемыми значениями','Отправляется SIGTERM','Создаётся только новый поток в том же адресном пространстве'],a:1,e:'`fork()` создаёт дочерний процесс. В родителе вызов возвращает PID ребёнка, в ребёнке — 0, при ошибке в родителе — -1. Память обычно реализуется через copy-on-write: физические страницы копируются по мере необходимости при записи, а не все сразу.'},
+  {q:'Что делает `execve()` в обычном сценарии?',o:['Создаёт нового родителя','Заменяет образ текущего процесса новой программой; PID обычно сохраняется','Всегда создаёт новый PID','Отправляет сигнал SIGCONT'],a:1,e:'Семейство exec загружает новую программу в текущий процесс, заменяя его адресное пространство и образ выполнения. Сам процесс продолжает существовать с тем же PID; успешно вызванный exec не возвращается к старому коду.'},
+  {q:'Какой сигнал обычно стоит попробовать первым для корректного завершения процесса?',o:['SIGKILL','SIGTERM','SIGSTOP','SIGCONT'],a:1,e:'SIGTERM просит процесс завершиться. Программа может обработать сигнал, выполнить очистку и корректно закрыть ресурсы. Это не гарантия: обработчик может задержать завершение или сигнал может быть проигнорирован.'},
+  {q:'Чем SIGKILL отличается от SIGTERM?',o:['SIGKILL можно перехватить, SIGTERM нельзя','SIGKILL нельзя перехватить, заблокировать или проигнорировать; SIGTERM можно обработать или проигнорировать','Никакой разницы','SIGKILL только приостанавливает процесс'],a:1,e:'SIGKILL (9) обрабатывается ядром и не может быть перехвачен или проигнорирован программой. SIGTERM (15) — обычный сигнал запроса завершения, который программа может обработать.'},
+  {q:'Что верно про SIGSTOP и SIGCONT?',o:['Оба завершают процесс','SIGSTOP останавливает выполнение, SIGCONT продолжает его; эти сигналы нельзя перехватить или проигнорировать в случае SIGSTOP','SIGCONT удаляет процесс из таблицы','SIGSTOP — синоним SIGTERM'],a:1,e:'SIGSTOP безусловно останавливает процесс, SIGCONT возобновляет его. Программа не может перехватить или проигнорировать SIGSTOP. SIGCONT может быть отправлен и процессу, который не был остановлен.'},
+  {q:'Что показывает каталог `/proc/1234/fd`?',o:['Все переменные окружения системы','Символические ссылки на открытые файловые дескрипторы процесса с PID 1234','Только сетевые порты','Историю команд пользователя'],a:1,e:'В Linux `/proc/PID/fd` содержит ссылки на объекты, открытые через файловые дескрипторы конкретного процесса. Просмотр может быть ограничен правами и настройками безопасности.'},
+  {q:'Для чего в `top` используют `-H`?',o:['Показывать потоки (threads) отдельно','Скрыть заголовок','Показать только завершённые процессы','Отправить процессу SIGHUP'],a:0,e:'`top -H` включает просмотр потоков как отдельных единиц. В Linux потоки имеют отдельные TID, но разделяют многие ресурсы процесса, например адресное пространство.'},
+  {q:'Что выбирает параметр `-p 1234` в команде `top -H -p 1234`?',o:['Пользователя с UID 1234','Процесс с PID 1234','Порт 1234','Приоритет 1234'],a:1,e:'В этом контексте `-p` задаёт PID процесса для мониторинга. Значение флагов зависит от конкретной утилиты: одинаковая буква в разных командах не обязана означать одно и то же.'},
+  {q:'Что означает команда по смыслу: `ps -eo pid,ppid,stat,comm --sort=pid`?',o:['Показать заданные поля всех процессов и отсортировать по PID','Завершить процессы по возрастанию PID','Показать только потоки процесса с PID','Изменить состояние процессов'],a:0,e:'`-e` выбирает все процессы; `-o` задаёт формат и список полей; `--sort=pid` сортирует вывод по PID. `ps` здесь только отображает информацию, а не меняет процессы.'}
+ ]}
+};
+const oralItems=[
+ {q:'Что такое Linux и из каких основных частей состоит работающая Linux-система?',follow:'Интервьюер уточняет: Linux — это только ядро или вся операционная система? Где здесь место shell и обычным пользовательским программам?',a:'В строгом смысле Linux — это ядро операционной системы. Оно управляет процессами, памятью, устройствами, файловыми системами и системными вызовами. Полная система обычно включает ядро, системные библиотеки, системные службы, оболочку и пользовательские программы. Shell — пользовательская программа-интерпретатор команд, а не само ядро.'},
+ {q:'Чем программа отличается от процесса? Что происходит, когда пользователь запускает программу?',follow:'Может ли один и тот же исполняемый файл одновременно работать в виде нескольких процессов?',a:'Программа — это файл с инструкциями и данными, который может быть запущен. Процесс — выполняющийся экземпляр программы с собственным контекстом: PID, виртуальным адресным пространством, состоянием выполнения и системными ресурсами. Один исполняемый файл можно запустить несколько раз — тогда будут существовать разные процессы.'},
+ {q:'Чем абсолютный путь отличается от относительного? Что означают /, . и ..?',follow:'Что произойдёт с относительным путём, если изменить текущий рабочий каталог?',a:'Абсолютный путь начинается от корня файловой системы `/` и не зависит от текущего каталога. Относительный путь интерпретируется относительно текущего рабочего каталога. `/` — корень, `.` — текущий каталог, `..` — родительский каталог. Поэтому один и тот же относительный путь может указывать на разные объекты при разных текущих каталогах.'},
+ {q:'Объясни модель прав rwx для обычного файла и для каталога. Почему x на каталоге означает не то же самое, что x на файле?',follow:'У каталога есть r и x, но нет w. Что пользователь сможет и чего не сможет сделать?',a:'Для обычного файла r разрешает читать содержимое, w — изменять содержимое, x — выполнять файл. Для каталога r разрешает читать список имён, w — изменять записи каталога, а x — search/traverse: проходить через каталог и обращаться к объектам по известным именам. Для доступа к объекту по пути часто нужны x на каждом каталоге пути.'},
+ {q:'Что означает chmod 755? Расшифруй каждую цифру и объясни, к кому она относится.',follow:'Почему chmod 755 и chmod 0755 обычно обозначают один и тот же набор обычных прав?',a:'В chmod 755 цифры задают права владельца, группы и остальных пользователей. 7 = 4+2+1 = rwx; 5 = 4+1 = r-x; 5 = r-x. В итоге владелец имеет rwx, группа и остальные — r-x. Ведущий ноль в записи 0755 явно показывает восьмеричную форму; в распространённом контексте chmod обычная запись 755 уже трактуется как восьмеричная.'},
+ {q:'Что такое владелец файла, группа-владелец и категория others? Как Linux выбирает, какую тройку прав применить?',follow:'Если пользователь входит в группу-владельца файла, применит ли система одновременно права owner и group?',a:'У файла есть UID владельца и GID группы-владельца. При проверке доступа ядро сопоставляет credentials процесса с владельцем и группами объекта: если пользователь является владельцем, применяется owner-класс; иначе, если совпадает одна из групп, применяется group-класс; иначе — others. Классы не складываются: права owner и group не объединяются.'},
+ {q:'Что такое umask и как она влияет на права нового файла или каталога?',follow:'Может ли umask добавить право выполнения, которого приложение не запросило при создании файла?',a:'umask — маска, биты которой снимаются с прав, запрошенных приложением при создании объекта. Типичные базовые режимы — 0666 для файла и 0777 для каталога, но приложение может запросить другой режим. Например, umask 022 обычно приводит к 0644 для файла и 0755 для каталога. Umask не добавляет права, а только ограничивает запрошенные.'},
+ {q:'Что такое ACL и зачем они нужны, если уже есть стандартные owner/group/others-права?',follow:'Пользователю в ACL записали rwx, но эффективные права показывают r-x. Как это возможно?',a:'ACL — списки контроля доступа, позволяющие задавать права дополнительным именованным пользователям и группам, не меняя базовую модель владельца, группы-владельца и others. ACL mask ограничивает эффективные права именованных пользователей, именованных групп и группы-владельца. Поэтому в записи может стоять rwx, но при mask r-x эффективными будут только r-x.'},
+ {q:'Что такое stdin, stdout и stderr? Назови их стандартные номера файловых дескрипторов.',follow:'Почему сообщения об ошибках не всегда попадают в файл, заданный через обычное перенаправление stdout?',a:'stdin — стандартный ввод, файловый дескриптор 0; stdout — стандартный вывод, FD 1; stderr — поток диагностических сообщений, FD 2. Перенаправление `>` без указания номера меняет stdout, то есть FD 1. stderr остаётся отдельно на FD 2, поэтому сообщения об ошибках могут продолжить выводиться в терминал.'},
+ {q:'Объясни разницу между > и >>. Что произойдёт, если целевого файла ещё нет?',follow:'Чем отличаются по эффекту `command >file 2>&1` и `command 2>&1 >file`?',a:'`>` перенаправляет вывод в файл, создавая его или обнуляя существующее содержимое; `>>` создаёт файл при необходимости и добавляет данные в конец. Перенаправления обрабатываются слева направо. В `>file 2>&1` stdout сначала направляется в файл, затем stderr дублирует текущее направление stdout — оба потока идут в файл. В обратном порядке stderr сначала копирует старое направление stdout и может остаться в терминале.'},
+ {q:'Что делает конвейер | в shell? Как данные переходят от одной команды к другой?',follow:'Перенаправляет ли обычный символ | stderr первой команды автоматически?',a:'Конвейер соединяет stdout одной команды со stdin следующей через канал (pipe). Данные передаются между процессами, поэтому не обязательно сохранять промежуточный результат в файл. Обычный `|` передаёт stdout, но не stderr. Для передачи stderr тоже существуют отдельные конструкции, например `|&` в Bash.'},
+ {q:'Что означает $? в Bash? В какой момент его нужно проверять?',follow:'Что будет со значением $? после выполнения ещё одной команды?',a:'`$?` содержит код завершения последней выполненной foreground-команды или pipeline в контексте shell. Обычно 0 означает успех, ненулевое значение — ошибку или особый исход. Проверять его нужно сразу после нужной команды: последующая команда изменит `$?`.'},
+ {q:'Объясни разницу между $@, "$@" и $*. Для чего нужен $#?',follow:'Скрипту передали один аргумент `hello world`. Сколько аргументов увидит цикл с `for arg in "$@"` и почему?',a:'`$#` содержит количество позиционных параметров. `$@` разворачивается в список позиционных параметров, но без кавычек к результату могут примениться разделение слов и раскрытие шаблонов имён файлов. `"$@"` сохраняет каждый исходный аргумент отдельным словом, включая аргументы с пробелами. `"$*"` внутри кавычек объединяет все позиционные параметры в одну строку с разделителем из первого символа IFS.'},
+ {q:'Для чего в Bash используют shift? Что меняется после shift?',follow:'Если до вызова были $1=alpha, $2=beta, $3=gamma, какими станут $1 и $# после одного shift?',a:'`shift` сдвигает позиционные параметры влево: старый `$2` становится `$1`, старый `$3` — `$2` и так далее; количество параметров `$#` уменьшается. Это удобно для последовательного разбора аргументов скрипта.'},
+ {q:'Что такое PID и PPID? Чем они полезны при диагностике?',follow:'Может ли PID процесса поменяться во время обычной жизни этого процесса?',a:'PID — идентификатор процесса, PPID — идентификатор его родительского процесса. По ним можно находить процесс, строить родственные связи и понимать, кто запустил дочерний процесс. PID обычно сохраняется в течение жизни процесса; после завершения идентификатор может быть использован повторно для другого процесса.'},
+ {q:'Опиши разницу между состояниями R, S, D, T и Z в Linux.',follow:'Почему процесс в состоянии D не обязательно сломан, а процесс Z уже не выполняет код?',a:'R — выполняется или готов к выполнению; S — прерываемое ожидание; D — непрерываемое ожидание в ядре, часто связанное с I/O; T — остановлен или трассируется; Z — завершившийся процесс-зомби, для которого родитель ещё не забрал статус завершения. Z уже не выполняет код, а D может ждать завершения операции ядра.'},
+ {q:'Что делают fork() и execve()? Создаёт ли успешный execve() новый PID?',follow:'Почему часто говорят, что fork() сначала не копирует физически всю память дочернего процесса?',a:'`fork()` создаёт дочерний процесс, который получает логически копию контекста родителя. Реализация обычно использует copy-on-write: физические страницы памяти разделяются до момента записи. `execve()` заменяет образ текущего процесса новой программой. При успешном execve PID обычно остаётся тем же — новый процесс не создаётся.'},
+ {q:'Чем SIGTERM отличается от SIGKILL? Какой сигнал корректнее отправлять первым при штатной остановке?',follow:'Может ли программа перехватить SIGKILL или выполнить cleanup при его получении?',a:'SIGTERM — запрос на завершение, который процесс может обработать, проигнорировать или отложить; он позволяет выполнить очистку. SIGKILL нельзя перехватить, заблокировать или проигнорировать. Для штатного завершения обычно сначала используют SIGTERM и дают процессу время остановиться, а SIGKILL оставляют для крайнего случая.'},
+ {q:'Что такое процесс-зомби и почему отправка SIGKILL не удаляет его?',follow:'Какую системную операцию должен выполнить родитель, чтобы забрать статус завершившегося дочернего процесса?',a:'Зомби — дочерний процесс, который уже завершился, но запись о нём остаётся в таблице процессов, пока родитель не заберёт статус завершения. SIGKILL не помогает, потому что процесс уже не выполняет код. Родитель должен вызвать wait() или waitpid() (либо завершиться, после чего процесс будет переподчинён соответствующему системному процессу).'},
+ {q:'Чем поток отличается от отдельного процесса? Какие ресурсы потоки одного процесса обычно разделяют?',follow:'Если один поток изменит общие глобальные данные, может ли это быть видно другому потоку?',a:'Поток — единица выполнения внутри процесса. Потоки одного процесса обычно разделяют адресное пространство, глобальные данные и многие ресурсы процесса, например открытые файловые дескрипторы. При этом у каждого потока есть собственный стек, регистры и состояние выполнения. Поэтому изменения общих данных могут быть видны другим потокам, и требуется учитывать синхронизацию.'},
+ {q:'Как бы ты объяснил, что происходит, когда отправляют сигнал процессу, и почему SIGSTOP отличается от SIGTERM?',follow:'Какой сигнал продолжает остановленный процесс?',a:'Сигнал — механизм уведомления процесса о событии или запросе выполнить определённое действие. SIGTERM просит процесс завершиться, SIGSTOP останавливает его выполнение и не может быть перехвачен или проигнорирован. SIGCONT возобновляет остановленный процесс.'}
+];
+let checked=false;
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let globalIndex=0;
+for(const key of Object.keys(groups)){
+ const host=document.getElementById(groups[key].host);
+ groups[key].items.forEach((q,i)=>{
+  const n=++globalIndex; q.n=n; q.key=key;
+  const card=document.createElement('article');card.className='qcard';card.dataset.group=key;card.dataset.index=i;
+  card.innerHTML=`<div class="qhead"><div class="num">${String(n).padStart(2,'0')}</div><div style="flex:1"><div class="qtitle">${esc(q.q)}</div><div class="choices">${q.o.map((v,j)=>`<label class="choice"><input type="radio" name="q${n}" value="${j}"><span>${esc(v)}</span></label>`).join('')}</div><div class="feedback" id="fb${n}"></div></div></div>`;
+  host.appendChild(card);
+ });
+}
+oralItems.forEach((q,i)=>{
+ const el=document.createElement('article');el.className='oral';
+ el.innerHTML=`<h3>Вопрос ${i+1} из ${oralItems.length}. ${esc(q.q)}</h3><div class="followup"><strong>Возможное уточнение интервьюера:</strong> ${esc(q.follow)}</div><textarea id="oral${i}" placeholder="Ответь своими словами, как на настоящем собеседовании…"></textarea><details class="model"><summary>Открыть ориентир сильного ответа (не подглядывай заранее)</summary><div class="answer">${esc(q.a)}</div></details><label class="selfcheck"><input type="checkbox" id="oralcheck${i}"> Я дал точное определение, объяснил механизм, не перепутал термины и ответил на уточнение.</label>`;
+ document.getElementById('oral').appendChild(el);
+});
+function allQuestions(){return Object.values(groups).flatMap(g=>g.items)}
+function updateProgress(){const qs=allQuestions();let count=qs.filter(q=>document.querySelector(`input[name="q${q.n}"]:checked`)).length;document.getElementById('progressText').textContent=`Отвечено: ${count} / ${qs.length}`;document.getElementById('progressBar').style.width=(count/qs.length*100)+'%';}
+document.addEventListener('change',e=>{if(e.target.matches('input[type=radio]'))updateProgress();});
+function check(){checked=true;let total=0,correct=0,warm=0,warmOk=0;let weak={};
+ allQuestions().forEach(q=>{
+  const selected=document.querySelector(`input[name="q${q.n}"]:checked`);const val=selected?Number(selected.value):-1;const good=val===q.a;const isWarm=q.key==='warmup';if(!isWarm){total++;if(good)correct++;else weak[q.key]=(weak[q.key]||0)+1;}else{warm++;if(good)warmOk++;}
+  const card=document.querySelector(`.qcard[data-group="${q.key}"][data-index="${groups[q.key].items.indexOf(q)}"]`);card.classList.remove('is-correct','is-wrong');card.classList.add(good?'is-correct':'is-wrong');
+  const fb=document.getElementById('fb'+q.n);fb.className='feedback '+(good?'correct':'wrong');fb.style.display='block';
+  const right=q.o[q.a];fb.innerHTML=`<strong>${good?'Верно':'Неверно. Правильный ответ: '+esc(right)}</strong>${esc(q.e)}`;
+ });
+ const pct=Math.round(correct/total*100);let grade=pct>=90?'Отлично. Понимание выглядит крепким; теперь проверь себя на устных ответах.':pct>=80?'Хорошо. База в целом усвоена, но ошибки нужно разобрать и объяснить без подсказки.':pct>=65?'Зачёт пока условный. Есть пробелы: не переходи дальше, пока не разберёшь каждую ошибку.':'Пока не зачёт. Нужно вернуться к темам с ошибками и повторить причинно-следственные связи.';
+ document.getElementById('score').textContent=`${correct} / ${total} · ${pct}%`;
+ document.getElementById('grade').textContent=grade;
+ document.getElementById('warmScore').textContent=`Разогрев 01–04: ${warmOk} / ${warm} верно (не влияет на основной балл).`;
+ const names={bash:'Bash и потоки',acl:'Права и ACL',process:'Процессы и сигналы'};
+ const weakText=Object.keys(weak).length?'Зоны для повторения: '+Object.entries(weak).map(([k,v])=>`${names[k]} — ${v} ошиб.`).join('; '):'Ошибок в тестовой части нет.';
+ document.getElementById('weak').textContent=weakText;
+ document.getElementById('result').style.display='block';document.getElementById('result').scrollIntoView({behavior:'smooth',block:'center'});
+}
+document.getElementById('checkBtn').addEventListener('click',check);document.getElementById('checkBtn2').addEventListener('click',check);
+document.getElementById('saveBtn').addEventListener('click',()=>{
+ const data={};allQuestions().forEach(q=>{const x=document.querySelector(`input[name="q${q.n}"]:checked`);if(x)data['q'+q.n]=x.value;});oralItems.forEach((_,i)=>{data['oral'+i]=document.getElementById('oral'+i).value;data['oralcheck'+i]=document.getElementById('oralcheck'+i).checked;});
+ try{localStorage.setItem('linuxExam0107',JSON.stringify(data));document.getElementById('saveBtn').textContent='Сохранено ✓';setTimeout(()=>document.getElementById('saveBtn').textContent='Сохранить ответы',1600);}catch(e){alert('Браузер не разрешил локальное сохранение.');}
+});
+function load(){try{const data=JSON.parse(localStorage.getItem('linuxExam0107')||'{}');allQuestions().forEach(q=>{const v=data['q'+q.n];if(v!==undefined){const el=document.querySelector(`input[name="q${q.n}"][value="${v}"]`);if(el)el.checked=true;}});oralItems.forEach((_,i)=>{if(data['oral'+i]!==undefined)document.getElementById('oral'+i).value=data['oral'+i];document.getElementById('oralcheck'+i).checked=!!data['oralcheck'+i];});}catch(e){}updateProgress();}
+document.getElementById('resetBtn').addEventListener('click',()=>{if(!confirm('Сбросить все тестовые и устные ответы?'))return;document.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);oralItems.forEach((_,i)=>{document.getElementById('oral'+i).value='';document.getElementById('oralcheck'+i).checked=false;});document.querySelectorAll('.feedback').forEach(x=>x.style.display='none');document.querySelectorAll('.qcard').forEach(x=>x.classList.remove('is-correct','is-wrong'));document.getElementById('result').style.display='none';localStorage.removeItem('linuxExam0107');updateProgress();});
+load();
+</script>
+</body>
+</html>
